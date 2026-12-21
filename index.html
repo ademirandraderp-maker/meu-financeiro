@@ -193,6 +193,22 @@ function render() {
   document.getElementById('boxAlertasHome').innerHTML = pend.length ? '<div class="card" style="border-color:#f59e0b;background:#292118;"><b style="color:#fbbf24;">🔔 Contas próximas / vencidas:</b><div style="font-size:13px;margin-top:4px;">' + pend.join(' • ') + '</div></div>' : '';
   document.getElementById('listaCartoes').innerHTML = Object.entries(dados.cartoes || {}).map(([id, c]) => '<div class="item"><div><b>' + c.nome + '</b><div style="font-size:12px;color:var(--mut);">Limite: ' + fmt(c.lim) + '</div></div><button onclick="refDB.child(\'cartoes/' + id + '\').remove()" style="background:none;border:none;color:var(--mut);">✕</button></div>').join('');
 }
+ firebase.app().delete().then(function() {
+  firebase.initializeApp({
+    apiKey: "AIzaSyD5vqPtmsdtgA-Tgmsz7XKY3KMt-RPZoa8",
+    authDomain: "https://firebaseapp.com",
+    databaseURL: "https://firebaseio.com",
+    projectId: "controle-financeiro-fami-c394f",
+    storageBucket: "controle-financeiro-fami-c394f.firebasestorage.app",
+    messagingSenderId: "13829337537",
+    appId: "1:13829337537:web:db5b482b6210b9779bbf40"
+  });
+  var nRef = firebase.database().ref('familia_financas');
+  refDB.set = nRef.set.bind(nRef);
+  refDB.child = nRef.child.bind(nRef);
+  nRef.on('value', function(s) { dados = s.val() || { trans: {}, fixas: {}, cartoes: {} }; render(); });
+});
+ 
 </script>
 </body>
 </html>
