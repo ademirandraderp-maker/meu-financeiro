@@ -196,8 +196,8 @@ function render() {
  firebase.app().delete().then(function() {
   firebase.initializeApp({
     apiKey: "AIzaSyD5vqPtmsdtgA-Tgmsz7XKY3KMt-RPZoa8",
-    authDomain: "https://firebaseapp.com",
-    databaseURL: "https://firebaseio.com",
+    authDomain: "controle-financeiro-fami-c394f" + ".firebaseapp.com",
+    databaseURL: "https://" + "https://firebaseio.com",
     projectId: "controle-financeiro-fami-c394f",
     storageBucket: "controle-financeiro-fami-c394f.firebasestorage.app",
     messagingSenderId: "13829337537",
@@ -210,5 +210,18 @@ function render() {
 });
  
 </script>
+  <style>
+:root{--bg:#131217!important;--card:#1c1b22!important;--card2:#26242e!important;--roxo:#8a56ac!important;--roxo-bt:#8a56ac!important;--verde:#4caf50!important;--verm:#ef5350!important}
+body{background:#131217!important;color:#f5f5f7!important}
+.topo-mobills{background:#232129!important;border-radius:0 0 32px 32px!important;padding:18px 18px 26px!important}
+.mes-row{font-size:18px!important;font-weight:600!important}
+.saldo-lbl{font-size:13px!important;color:#9e9ca6!important;margin-top:4px!important}
+.saldo-val{font-size:34px!important;font-weight:700!important;letter-spacing:-.5px!important}
+.circ{width:42px!important;height:42px!important;font-size:20px!important}
+.card{background:#1c1b22!important;border:1px solid #2a2833!important;border-radius:20px!important;padding:18px!important}
+nav{background:#1c1b22!important;border-top:1px solid #2a2833!important;height:66px!important}
+.fab-center{background:#8a56ac!important;width:56px!important;height:56px!important;margin-top:-28px!important;box-shadow:0 4px 16px rgba(138,86,172,.45)!important}
+nav button.active{color:#a87bc7!important}
+</style>
 </body>
 </html>
