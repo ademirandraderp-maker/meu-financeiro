@@ -1,0 +1,19 @@
+{
+  "id": "/meu-financeiro/",
+  "name": "Controle Financeiro Familiar",
+  "short_name": "Financeiro",
+  "description": "Controle financeiro familiar sincronizado com assistente de voz.",
+  "start_url": "/meu-financeiro/index.html",
+  "scope": "/meu-financeiro/",
+  "display": "standalone",
+  "background_color": "#121116",
+  "theme_color": "#7c3aed",
+  "icons": [
+    {
+      "src": "https://github.io",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
