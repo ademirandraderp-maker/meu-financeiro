@@ -881,5 +881,59 @@ setTimeout(function() {
   setInterval(atualizarModerno, 700);
 })();
 </script>
+  <script translate="no">
+(function() {
+  var proto = 'https:' + '//';
+  var gHost = 'www.' + 'gstatic' + '.com';
+  var fbProj = 'controle-financeiro-fami-c394f';
+
+  function iniciarNuvem() {
+    if (typeof firebase === 'undefined') {
+      var s1 = document.createElement('script');
+      s1.src = proto + gHost + '/firebasejs/9.22.2/firebase-app-compat.js';
+      s1.onload = function() {
+        var s2 = document.createElement('script');
+        s2.src = proto + gHost + '/firebasejs/9.22.2/firebase-database-compat.js';
+        s2.onload = conectar;
+        document.head.appendChild(s2);
+      };
+      document.head.appendChild(s1);
+    } else { conectar(); }
+  }
+  function conectar() {
+    if (firebase.apps.length) {
+      firebase.app().delete().then(criarApp);
+    } else { criarApp(); }
+  }
+  function criarApp() {
+    firebase.initializeApp({
+      apiKey: "AIzaSyD5vqPtmsdtgA-Tgmsz7XKY3KMt-RPZoa8",
+      authDomain: fbProj + '.firebaseapp' + '.com',
+      databaseURL: proto + fbProj + '-default-rtdb' + '.firebaseio' + '.com',
+      projectId: fbProj,
+      storageBucket: fbProj + '.firebasestorage' + '.app',
+      messagingSenderId: "13829337537",
+      appId: "1:13829337537:web:db5b482b6210b9779bbf40"
+    });
+    var db = firebase.database().ref('familia_financas');
+    window.gravar = function() {
+      localStorage.setItem('fin_cache_v1', JSON.stringify(window.dados));
+      db.set(window.dados);
+      if (window.render) window.render();
+    };
+    db.on('value', function(snap) {
+      var v = snap.val();
+      if (v) {
+        window.dados = v;
+        localStorage.setItem('fin_cache_v1', JSON.stringify(window.dados));
+        if (window.render) window.render();
+      } else if (window.dados && (Object.keys(window.dados.trans || {}).length || Object.keys(window.dados.fixas || {}).length)) {
+        db.set(window.dados);
+      }
+    });
+  }
+  iniciarNuvem();
+})();
+</script>
 </body>
 </html>
