@@ -9,13 +9,13 @@
 <script src="https://gstatic.com"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-body{background:#131217;color:#ffffff;padding-bottom:96px;font-size:16px}
+body{background:#131217;color:#fff;padding-bottom:96px;font-size:16px}
 .topo{background:#232129;border-radius:0 0 32px 32px;padding:18px 18px 28px;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.4)}
 .top-info{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
 .mes-nav{display:flex;justify-content:center;align-items:center;gap:18px;font-size:21px;font-weight:700;margin-bottom:10px}
 .mes-nav button{background:#2e2c36;border:none;color:#fff;width:36px;height:36px;border-radius:50%;font-size:20px}
 .saldo-lbl{font-size:15px;color:#a1a0ab}
-.saldo-val{font-size:38px;font-weight:800;margin:4px 0;letter-spacing:-.5px}
+.saldo-val{font-size:38px;font-weight:800;margin:4px 0}
 .btn-olho{background:transparent;border:none;color:#a1a0ab;font-size:24px;padding:6px 14px;cursor:pointer;margin-bottom:12px}
 .rd-row{display:flex;justify-content:space-around;align-items:center;text-align:left;padding-top:4px}
 .rd-item{display:flex;align-items:center;gap:12px}
@@ -87,7 +87,7 @@ nav button.active{color:#b388eb}
     <select id="mTipo"><option value="desp">Despesa (-)</option><option value="rec">Receita (+)</option></select>
     <input id="mDesc" placeholder="Descrição (Ex: Mercado)" />
     <input id="mVal" type="number" step="0.01" placeholder="Valor (R$)" />
-    <select id="mCat"><option>Alimentação</option><option>Saúde</option><option>Transporte</option><option>Contas Fixas</option><option>Lazer</option><option>Salário / Comissão</option><option>Outros</option></select>
+    <select id="mCat"></select>
     <select id="mPag"><option>Pix / Débito</option><option>Dinheiro</option><option>Cartão de Crédito</option></select>
     <button class="btn btn-roxo" style="margin-top:14px;" onclick="salvarForm()">Salvar na Nuvem</button>
   </div>
@@ -101,21 +101,59 @@ nav button.active{color:#b388eb}
   <button onclick="abrirAba('mais',this)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg><span>Mais</span></button>
 </nav>
 <script>
-firebase.initializeApp({
-  apiKey: "AIzaSyD5vqPtmsdtgA-Tgmsz7XKY3KMt-RPZoa8",
-  authDomain: "controle-financeiro-fami-c394f" + ".firebaseapp.com",
-  databaseURL: "https://" + "controle-financeiro-fami-c394f" + "-default-rtdb" + ".firebaseio.com",
-  projectId: "controle-financeiro-fami-c394f",
-  storageBucket: "controle-financeiro-fami-c394f.firebasestorage.app",
-  messagingSenderId: "13829337537",
-  appId: "1:13829337537:web:db5b482b6210b9779bbf40"
-});
-const refDB = firebase.database().ref('familia_financas');
-let dados = { trans: {}, fixas: {}, cartoes: {} }, mesAtual = new Date().toISOString().slice(0, 7), ocultar = false;
-let pessoa = localStorage.getItem('fin_pessoa') || 'Celular 1';
+(function() {
+  ['app', 'database'].forEach(function(m) {
+    var s = document.createElement('script');
+    s.src = 'https://' + 'https://gstatic.com' + m + '-compat.js';
+    s.async = false;
+    document.head.appendChild(s);
+  });
+})();
+var refDB = null;
+var dados = JSON.parse(localStorage.getItem('fin_cache_v1') || '{"trans":{},"fixas":{},"cartoes":{},"cats":[]}');
+var mesAtual = new Date().toISOString().slice(0, 7), ocultar = false;
+var pessoa = localStorage.getItem('fin_pessoa') || 'Celular 1';
 document.getElementById('quemTag').innerText = '👤 ' + pessoa;
-refDB.on('value', s => { dados = s.val() || { trans: {}, fixas: {}, cartoes: {} }; render(); });
 
+function iniciarFirebase() {
+  if (typeof firebase === 'undefined') { setTimeout(iniciarFirebase, 300); return; }
+  if (!firebase.apps.length) {
+    firebase.initializeApp({
+      apiKey: "AIzaSyD5vqPtmsdtgA-Tgmsz7XKY3KMt-RPZoa8",
+      authDomain: "controle-financeiro-fami-c394f" + ".firebaseapp.com",
+      databaseURL: "https://" + "controle-financeiro-fami-c394f" + "-default-rtdb" + ".firebaseio.com",
+      projectId: "controle-financeiro-fami-c394f",
+      storageBucket: "controle-financeiro-fami-c394f" + ".firebasestorage.app",
+      messagingSenderId: "13829337537",
+      appId: "1:13829337537:web:db5b482b6210b9779bbf40"
+    });
+  }
+  refDB = firebase.database().ref('familia_financas');
+  refDB.on('value', function(s) {
+    if (s.val()) { dados = s.val(); localStorage.setItem('fin_cache_v1', JSON.stringify(dados)); montarCats(); render(); }
+  });
+}
+iniciarFirebase();
+
+function gravar() {
+  localStorage.setItem('fin_cache_v1', JSON.stringify(dados));
+  if (refDB) { try { refDB.set(dados); } catch (e) {} }
+  render();
+}
+var baseCats = ['Alimentação / Mercado', 'Farmácia / Saúde', 'Combustível / Transporte', 'Contas Fixas', 'Casa / Manutenção', 'Lazer', 'Vestuário', 'Salário / Comissão', 'Outros'];
+function montarCats() {
+  var sel = document.getElementById('mCat'); if (!sel) return;
+  var todas = baseCats.concat((dados.cats || []).filter(function(c) { return baseCats.indexOf(c) === -1; }));
+  sel.innerHTML = todas.map(function(c) { return '<option value="' + c + '">' + c + '</option>'; }).join('') + '<option value="__nova__">+ Criar Nova Categoria...</option>';
+  sel.onchange = function() {
+    if (this.value === '__nova__') {
+      var nc = prompt('Nome da nova categoria (Ex: Pet, Escola, Oficina):');
+      if (nc && nc.trim()) { dados.cats = dados.cats || []; dados.cats.push(nc.trim()); gravar(); montarCats(); this.value = nc.trim(); }
+      else { this.selectedIndex = 0; }
+    }
+  };
+}
+montarCats();
 const fmt = v => ocultar ? '••••••' : 'R$ ' + Number(v || 0).toFixed(2).replace('.', ',');
 function abrirAba(id, b) {
   document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
@@ -134,17 +172,20 @@ function abrirModal() { document.getElementById('modalAdd').style.display = 'fle
 function fecharModal() { document.getElementById('modalAdd').style.display = 'none'; }
 function salvarForm() {
   let v = parseFloat(document.getElementById('mVal').value); if (!v) return alert('Informe o valor');
-  refDB.child('trans/' + Date.now()).set({ tipo: document.getElementById('mTipo').value, desc: document.getElementById('mDesc').value || 'Lançamento', val: v, cat: document.getElementById('mCat').value, pag: document.getElementById('mPag').value, mes: mesAtual, data: new Date().toISOString().slice(0, 10), quem: pessoa });
-  document.getElementById('mDesc').value = ''; document.getElementById('mVal').value = ''; fecharModal();
+  dados.trans = dados.trans || {};
+  dados.trans[String(Date.now())] = { tipo: document.getElementById('mTipo').value, desc: document.getElementById('mDesc').value || 'Lançamento', val: v, cat: document.getElementById('mCat').value, pag: document.getElementById('mPag').value, mes: mesAtual, data: new Date().toISOString().slice(0, 10), quem: pessoa };
+  document.getElementById('mDesc').value = ''; document.getElementById('mVal').value = ''; fecharModal(); gravar();
 }
 function lancarVoz() {
   let inp = document.getElementById('inpVoz'), txt = (inp.value || '').trim(); if (!txt) return;
   let m = txt.replace(/(\d+)\.(\d{3})/g, '$1$2').match(/(\d+[.,]?\d*)/); if (!m) return alert('Não entendi o valor. Ex: Mercado 30');
   let val = parseFloat(m[1].replace(',', '.')), rec = /receb|ganh|salari|comiss|deposit/i.test(txt);
-  let cat = /mercad|super|feira|acoug|padar|lanch|restaur|pizz|ifood|comida|cafe/i.test(txt) ? 'Alimentação' : (/farmac|drog|remed|medic|dentist|hospit|exam|saud/i.test(txt) ? 'Saúde' : (/gasol|combust|etanol|diesel|posto|uber|estacion|pedag|oficin/i.test(txt) ? 'Transporte' : (/luz|energi|copel|agua|sanepar|internet|alug|condom|telefon|fatur|boleto/i.test(txt) ? 'Contas Fixas' : (/lazer|cinem|viag|passei|roup|calcad|present/i.test(txt) ? 'Lazer' : (rec ? 'Salário / Comissão' : 'Outros')))));
+  let cat = /mercad|super|feira|acoug|padar|lanch|restaur|pizz|ifood|comida|cafe/i.test(txt) ? 'Alimentação / Mercado' : (/farmac|drog|remed|medic|dentist|hospit|exam|saud/i.test(txt) ? 'Farmácia / Saúde' : (/gasol|combust|etanol|diesel|posto|uber|estacion|pedag|oficin/i.test(txt) ? 'Combustível / Transporte' : (/luz|energi|copel|agua|sanepar|internet|alug|condom|telefon|fatur|boleto/i.test(txt) ? 'Contas Fixas' : (/casa|reforma|movel|limpez/i.test(txt) ? 'Casa / Manutenção' : (/roup|calcad|tenis|camis/i.test(txt) ? 'Vestuário' : (/lazer|cinem|viag|passei|present/i.test(txt) ? 'Lazer' : (rec ? 'Salário / Comissão' : 'Outros')))))));
+  (dados.cats || []).forEach(c => { if (txt.toLowerCase().indexOf(c.toLowerCase()) !== -1) cat = c; });
   let pag = /credit|cart|parcel/i.test(txt) ? 'Cartão de Crédito' : (/dinheir|especie/i.test(txt) ? 'Dinheiro' : 'Pix / Débito');
-  refDB.child('trans/' + Date.now()).set({ tipo: rec ? 'rec' : 'desp', desc: txt.charAt(0).toUpperCase() + txt.slice(1) + ' (' + cat + ')', val: val, cat: cat, pag: pag, mes: mesAtual, data: new Date().toISOString().slice(0, 10), quem: pessoa });
-  inp.value = '';
+  dados.trans = dados.trans || {};
+  dados.trans[String(Date.now())] = { tipo: rec ? 'rec' : 'desp', desc: txt.charAt(0).toUpperCase() + txt.slice(1) + ' (' + cat + ')', val: val, cat: cat, pag: pag, mes: mesAtual, data: new Date().toISOString().slice(0, 10), quem: pessoa };
+  inp.value = ''; gravar();
 }
 function ativarMic() {
   let SR = window.SpeechRecognition || window.webkitSpeechRecognition, btn = document.getElementById('btnMic'), inp = document.getElementById('inpVoz');
@@ -157,23 +198,24 @@ function ativarMic() {
 function salvarFixa() {
   let nome = document.getElementById('cfNome').value.trim(), val = parseFloat(document.getElementById('cfVal').value), dia = parseInt(document.getElementById('cfDia').value) || 10;
   if (!nome || !val) return alert('Preencha nome e valor');
-  refDB.child('fixas/' + Date.now()).set({ nome: nome, val: val, dia: dia, pagos: {} });
-  document.getElementById('cfNome').value = ''; document.getElementById('cfVal').value = '';
+  dados.fixas = dados.fixas || {}; dados.fixas[String(Date.now())] = { nome: nome, val: val, dia: dia, pagos: {} };
+  document.getElementById('cfNome').value = ''; document.getElementById('cfVal').value = ''; gravar();
 }
 function pagarFixa(id) {
   let f = dados.fixas[id], vn = prompt('Confirmar valor pago neste mês (R$):', f.val); if (vn === null) return;
   let vf = parseFloat(vn.replace(',', '.')) || f.val;
-  refDB.child('fixas/' + id + '/pagos/' + mesAtual).set(vf);
-  refDB.child('trans/' + Date.now()).set({ tipo: 'desp', desc: 'Conta: ' + f.nome, val: vf, cat: 'Contas Fixas', pag: 'Pix / Débito', mes: mesAtual, data: new Date().toISOString().slice(0, 10), quem: pessoa });
+  f.pagos = f.pagos || {}; f.pagos[mesAtual] = vf;
+  dados.trans = dados.trans || {}; dados.trans[String(Date.now())] = { tipo: 'desp', desc: 'Conta: ' + f.nome, val: vf, cat: 'Contas Fixas', pag: 'Pix / Débito', mes: mesAtual, data: new Date().toISOString().slice(0, 10), quem: pessoa };
+  gravar();
 }
 function menuFixa(id) {
   let f = dados.fixas[id], op = prompt('1 = Editar valor/dia\n2 = Excluir conta');
-  if (op === '1') { let nv = prompt('Novo valor:', f.val), nd = prompt('Novo dia:', f.dia); if (nv) refDB.child('fixas/' + id).update({ val: parseFloat(nv.replace(',', '.')), dia: parseInt(nd) || f.dia }); }
-  if (op === '2' && confirm('Excluir ' + f.nome + '?')) refDB.child('fixas/' + id).remove();
+  if (op === '1') { let nv = prompt('Novo valor:', f.val), nd = prompt('Novo dia:', f.dia); if (nv) { f.val = parseFloat(nv.replace(',', '.')); f.dia = parseInt(nd) || f.dia; gravar(); } }
+  if (op === '2' && confirm('Excluir ' + f.nome + '?')) { delete dados.fixas[id]; gravar(); }
 }
 function salvarCartao() {
   let n = document.getElementById('ccNome').value.trim(), l = parseFloat(document.getElementById('ccLim').value) || 0;
-  if (n) { refDB.child('cartoes/' + Date.now()).set({ nome: n, lim: l }); document.getElementById('ccNome').value = ''; document.getElementById('ccLim').value = ''; }
+  if (n) { dados.cartoes = dados.cartoes || {}; dados.cartoes[String(Date.now())] = { nome: n, lim: l }; document.getElementById('ccNome').value = ''; document.getElementById('ccLim').value = ''; gravar(); }
 }
 function baixarExcel() {
   let csv = '\uFEFFData;Descricao;Categoria;Pagamento;Tipo;Valor;Quem\n' + Object.values(dados.trans || {}).filter(t => t.mes === mesAtual).map(t => [t.data, t.desc, t.cat, t.pag, t.tipo, String(t.val).replace('.', ','), t.quem].join(';')).join('\n');
@@ -186,7 +228,7 @@ function render() {
   let rec = ts.filter(([, t]) => t.tipo === 'rec').reduce((s, [, t]) => s + Number(t.val), 0);
   let desp = ts.filter(([, t]) => t.tipo === 'desp').reduce((s, [, t]) => s + Number(t.val), 0);
   document.getElementById('valSaldo').innerText = fmt(rec - desp); document.getElementById('valRec').innerText = fmt(rec); document.getElementById('valDesp').innerText = fmt(desp);
-  document.getElementById('boxTrans').innerHTML = ts.reverse().map(([id, t]) => '<div class="linha"><div><b>' + t.desc + '</b><div style="font-size:13px;color:#a1a0ab;">' + t.cat + ' • ' + t.pag + ' • ' + t.quem + '</div></div><div style="display:flex;align-items:center;gap:10px;"><span style="font-weight:800;font-size:16px;color:' + (t.tipo === 'rec' ? '#4caf50' : '#ef5350') + ';">' + (t.tipo === 'rec' ? '+' : '-') + fmt(t.val) + '</span><button onclick="refDB.child(\'trans/' + id + '\').remove()" style="background:none;border:none;color:#a1a0ab;font-size:18px;">✕</button></div></div>').join('') || '<p style="color:#a1a0ab;">Nenhum lançamento neste mês.</p>';
+  document.getElementById('boxTrans').innerHTML = ts.reverse().map(([id, t]) => '<div class="linha"><div><b>' + t.desc + '</b><div style="font-size:13px;color:#a1a0ab;">' + t.cat + ' • ' + t.pag + ' • ' + t.quem + '</div></div><div style="display:flex;align-items:center;gap:10px;"><span style="font-weight:800;font-size:16px;color:' + (t.tipo === 'rec' ? '#4caf50' : '#ef5350') + ';">' + (t.tipo === 'rec' ? '+' : '-') + fmt(t.val) + '</span><button onclick="delete dados.trans[\'' + id + '\'];gravar()" style="background:none;border:none;color:#a1a0ab;font-size:18px;">✕</button></div></div>').join('') || '<p style="color:#a1a0ab;">Nenhum lançamento neste mês.</p>';
   let cats = {}; ts.filter(([, t]) => t.tipo === 'desp').forEach(([, t]) => { cats[t.cat] = (cats[t.cat] || 0) + Number(t.val); });
   document.getElementById('boxGrafico').innerHTML = Object.entries(cats).map(([c, v]) => '<div style="margin-bottom:10px;"><div style="display:flex;justify-content:space-between;font-size:15px;"><span>' + c + '</span><b>' + fmt(v) + '</b></div><div style="background:#282630;height:10px;border-radius:99px;margin-top:5px;"><div style="background:#8a56ac;height:10px;border-radius:99px;width:' + (desp ? Math.round(v / desp * 100) : 0) + '%;"></div></div></div>').join('') || '<p style="color:#a1a0ab;">Sem despesas no mês.</p>';
   let hoje = new Date().getDate(), pend = [];
@@ -195,114 +237,9 @@ function render() {
     return '<div class="linha"><div style="display:flex;align-items:center;gap:12px;"><input type="checkbox" ' + (pg ? 'checked disabled' : 'onclick="pagarFixa(\'' + id + '\')"') + ' style="width:24px;height:24px;margin:0;" /><div><b style="font-size:16px;">' + f.nome + '</b><div style="font-size:14px;color:' + (pg ? '#4caf50' : (f.dia < hoje ? '#ef5350' : '#a1a0ab')) + ';">Vence dia ' + f.dia + ' • ' + (pg ? 'Pago: ' + fmt(f.pagos[mesAtual]) : fmt(f.val)) + '</div></div></div><button onclick="menuFixa(\'' + id + '\')" style="background:none;border:none;color:#fff;font-size:24px;padding:4px 10px;">⋮</button></div>';
   }).join('') || '<p style="color:#a1a0ab;">Nenhuma conta fixa cadastrada.</p>';
   document.getElementById('alertaFixas').innerHTML = pend.length ? '<div class="card" style="border-color:#f59e0b;background:#292118;"><b style="color:#fbbf24;">🔔 Contas próximas / vencidas:</b><div style="font-size:14px;margin-top:4px;">' + pend.join(' • ') + '</div></div>' : '';
-  document.getElementById('boxCartoes').innerHTML = Object.entries(dados.cartoes || {}).map(([id, c]) => '<div class="linha"><div><b>' + c.nome + '</b><div style="font-size:13px;color:#a1a0ab;">Limite: ' + fmt(c.lim) + '</div></div><button onclick="refDB.child(\'cartoes/' + id + '\').remove()" style="background:none;border:none;color:#a1a0ab;">✕</button></div>').join('');
+  document.getElementById('boxCartoes').innerHTML = Object.entries(dados.cartoes || {}).map(([id, c]) => '<div class="linha"><div><b>' + c.nome + '</b><div style="font-size:13px;color:#a1a0ab;">Limite: ' + fmt(c.lim) + '</div></div><button onclick="delete dados.cartoes[\'' + id + '\'];gravar()" style="background:none;border:none;color:#a1a0ab;">✕</button></div>').join('');
 }
-</script>
-  <script>
-(function() {
-  window.dados = JSON.parse(localStorage.getItem('fin_cache_v1') || '{"trans":{},"fixas":{},"cartoes":{},"cats":[]}');
-  window.mesAtual = new Date().toISOString().slice(0, 7);
-  window.ocultar = false;
-  window.pessoa = localStorage.getItem('fin_pessoa') || 'Celular 1';
-  var ref = null;
-
-  function conectarNuvem() {
-    if (typeof firebase === 'undefined') return;
-    if (!firebase.apps.length) {
-      firebase.initializeApp({
-        apiKey: "AIzaSyD5vqPtmsdtgA-Tgmsz7XKY3KMt-RPZoa8",
-        authDomain: "controle-financeiro-fami-c394f" + ".firebaseapp.com",
-        databaseURL: "https://" + "controle-financeiro-fami-c394f" + "-default-rtdb" + ".firebaseio.com",
-        projectId: "controle-financeiro-fami-c394f",
-        storageBucket: "controle-financeiro-fami-c394f.firebasestorage.app",
-        messagingSenderId: "13829337537",
-        appId: "1:13829337537:web:db5b482b6210b9779bbf40"
-      });
-    }
-    ref = firebase.database().ref('familia_financas');
-    ref.on('value', function(s) {
-      if (s.val()) { window.dados = s.val(); localStorage.setItem('fin_cache_v1', JSON.stringify(window.dados)); render(); }
-    });
-  }
-  conectarNuvem();
-
-  window.gravar = function() {
-    localStorage.setItem('fin_cache_v1', JSON.stringify(window.dados));
-    if (ref) { try { ref.set(window.dados); } catch (e) {} }
-    render();
-  };
-
-  window.toggleOlho = function() {
-    window.ocultar = !window.ocultar;
-    var b = document.getElementById('btnOlho'); if (b) b.innerText = window.ocultar ? '🙈' : '👁️';
-    render();
-  };
-
-  var baseCats = ['Alimentação / Mercado', 'Farmácia / Saúde', 'Combustível / Transporte', 'Contas Fixas', 'Casa / Manutenção', 'Lazer', 'Vestuário', 'Salário / Comissão', 'Outros'];
-  function montarCats() {
-    var sel = document.getElementById('mCat'); if (!sel) return;
-    var todas = baseCats.concat((window.dados.cats || []).filter(function(c) { return baseCats.indexOf(c) === -1; }));
-    sel.innerHTML = todas.map(function(c) { return '<option value="' + c + '">' + c + '</option>'; }).join('') + '<option value="__nova__">+ Criar Nova Categoria...</option>';
-    sel.onchange = function() {
-      if (this.value === '__nova__') {
-        var nc = prompt('Nome da nova categoria (Ex: Pet, Escola, Oficina):');
-        if (nc && nc.trim()) { window.dados.cats = window.dados.cats || []; window.dados.cats.push(nc.trim()); gravar(); montarCats(); this.value = nc.trim(); }
-        else { this.selectedIndex = 0; }
-      }
-    };
-  }
-  montarCats();
-  window.salvarForm = function() {
-    var v = parseFloat(document.getElementById('mVal').value);
-    if (!v) return alert('Informe o valor');
-    var id = String(Date.now());
-    window.dados.trans = window.dados.trans || {};
-    window.dados.trans[id] = { tipo: document.getElementById('mTipo').value, desc: document.getElementById('mDesc').value || 'Lançamento', val: v, cat: document.getElementById('mCat').value, pag: document.getElementById('mPag').value, mes: window.mesAtual, data: new Date().toISOString().slice(0, 10), quem: window.pessoa };
-    document.getElementById('mDesc').value = ''; document.getElementById('mVal').value = '';
-    fecharModal(); gravar();
-  };
-
-  window.lancarVoz = function() {
-    var inp = document.getElementById('inpVoz'), txt = (inp.value || '').trim();
-    if (!txt) return;
-    var m = txt.replace(/(\d+)\.(\d{3})/g, '$1$2').match(/(\d+[.,]?\d*)/);
-    if (!m) return alert('Informe o valor. Ex: Mercado 30');
-    var val = parseFloat(m[1].replace(',', '.'));
-    var rec = /receb|ganh|salari|comiss|deposit/i.test(txt);
-    var cat = /mercad|super|feira|acoug|padar|lanch|restaur|pizz|ifood|comida|cafe/i.test(txt) ? 'Alimentação / Mercado' :
-              (/farmac|drog|remed|medic|dentist|hospit|exam|saud/i.test(txt) ? 'Farmácia / Saúde' :
-              (/gasol|combust|etanol|diesel|posto|uber|estacion|pedag|oficin/i.test(txt) ? 'Combustível / Transporte' :
-              (/luz|energi|copel|agua|sanepar|internet|alug|condom|telefon|fatur|boleto/i.test(txt) ? 'Contas Fixas' :
-              (/casa|reforma|movel|limpez/i.test(txt) ? 'Casa / Manutenção' :
-              (/roup|calcad|tenis|camis/i.test(txt) ? 'Vestuário' :
-              (/lazer|cinem|viag|passei|present/i.test(txt) ? 'Lazer' : (rec ? 'Salário / Comissão' : 'Outros')))))));
-    (window.dados.cats || []).forEach(function(c) { if (txt.toLowerCase().indexOf(c.toLowerCase()) !== -1) cat = c; });
-    var pag = /credit|cart|parcel/i.test(txt) ? 'Cartão de Crédito' : (/dinheir|especie/i.test(txt) ? 'Dinheiro' : 'Pix / Débito');
-    window.dados.trans = window.dados.trans || {};
-    window.dados.trans[String(Date.now())] = { tipo: rec ? 'rec' : 'desp', desc: txt.charAt(0).toUpperCase() + txt.slice(1) + ' (' + cat + ')', val: val, cat: cat, pag: pag, mes: window.mesAtual, data: new Date().toISOString().slice(0, 10), quem: window.pessoa };
-    inp.value = ''; gravar();
-  };
-
-  window.salvarFixa = function() {
-    var nome = document.getElementById('cfNome').value.trim(), val = parseFloat(document.getElementById('cfVal').value), dia = parseInt(document.getElementById('cfDia').value) || 10;
-    if (!nome || !val) return alert('Preencha nome e valor');
-    window.dados.fixas = window.dados.fixas || {};
-    window.dados.fixas[String(Date.now())] = { nome: nome, val: val, dia: dia, pagos: {} };
-    document.getElementById('cfNome').value = ''; document.getElementById('cfVal').value = ''; gravar();
-  };
-
-  window.pagarFixa = function(id) {
-    var f = window.dados.fixas[id], vn = prompt('Confirmar valor pago neste mês (R$):', f.val);
-    if (vn === null) return;
-    var vf = parseFloat(vn.replace(',', '.')) || f.val;
-    f.pagos = f.pagos || {}; f.pagos[window.mesAtual] = vf;
-    window.dados.trans = window.dados.trans || {};
-    window.dados.trans[String(Date.now())] = { tipo: 'desp', desc: 'Conta: ' + f.nome, val: vf, cat: 'Contas Fixas', pag: 'Pix / Débito', mes: window.mesAtual, data: new Date().toISOString().slice(0, 10), quem: window.pessoa };
-    gravar();
-  };
-
-  render();
-})();
+render();
 </script>
 </body>
 </html>
