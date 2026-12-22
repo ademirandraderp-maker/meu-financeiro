@@ -991,5 +991,46 @@ setTimeout(function() {
   setInterval(function() { puxarNuvem(false); }, 3000);
 })();
 </script>
+  <script translate="no">
+(function() {
+  function clonarBarraCal() {
+    var orig = document.getElementById('boxFiltroCal');
+    if (!orig) return;
+    ['tab-trans', 'tab-contas'].forEach(function(abaId) {
+      var aba = document.getElementById(abaId);
+      if (aba && !document.getElementById('barraCal_' + abaId)) {
+        var box = document.createElement('div');
+        box.id = 'barraCal_' + abaId;
+        box.className = 'card';
+        box.style.cssText = 'padding:12px;margin-bottom:4px;text-align:center;';
+        box.innerHTML =
+          '<div style="display:flex;justify-content:center;gap:6px;">' +
+            '<button onclick="setModoCal(\'mes\')" style="background:#2e2c36;border:1px solid #8a56ac;color:#fff;padding:6px 12px;border-radius:99px;font-size:12px;font-weight:700;">Mês</button>' +
+            '<button onclick="setModoCal(\'dia\')" style="background:#2e2c36;border:1px solid #8a56ac;color:#fff;padding:6px 12px;border-radius:99px;font-size:12px;font-weight:700;">Por Dia</button>' +
+            '<button onclick="setModoCal(\'per\')" style="background:#2e2c36;border:1px solid #8a56ac;color:#fff;padding:6px 12px;border-radius:99px;font-size:12px;font-weight:700;">Período</button>' +
+          '</div>' +
+          '<div id="subCal_' + abaId + '" style="margin-top:8px;"></div>';
+        aba.insertBefore(box, aba.firstChild);
+      }
+    });
+  }
+  var oSet = window.setModoCal;
+  window.setModoCal = function(m) {
+    if (oSet) oSet(m);
+    ['tab-trans', 'tab-contas'].forEach(function(abaId) {
+      var sub = document.getElementById('subCal_' + abaId);
+      if (!sub) return;
+      if (m === 'dia') {
+        sub.innerHTML = '<input type="date" value="' + (document.getElementById('inpCalDia').value || '') + '" onchange="document.getElementById(\'inpCalDia\').value=this.value;document.getElementById(\'inpCalDia\').onchange()" style="padding:8px;font-size:13px;margin:0;" />';
+      } else if (m === 'per') {
+        sub.innerHTML = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;"><input type="date" value="' + (document.getElementById('inpCalIni').value || '') + '" onchange="document.getElementById(\'inpCalIni\').value=this.value;document.getElementById(\'inpCalIni\').onchange()" style="padding:8px;font-size:12px;margin:0;" /><input type="date" value="' + (document.getElementById('inpCalFim').value || '') + '" onchange="document.getElementById(\'inpCalFim\').value=this.value;document.getElementById(\'inpCalFim\').onchange()" style="padding:8px;font-size:12px;margin:0;" /></div>';
+      } else {
+        sub.innerHTML = '<div style="display:flex;justify-content:center;align-items:center;gap:14px;font-weight:700;font-size:15px;"><button onclick="mudarMes(-1)" style="background:#2e2c36;border:none;color:#fff;width:28px;height:28px;border-radius:50%;">‹</button><span>' + (document.getElementById('lblMes').innerText || '') + '</span><button onclick="mudarMes(1)" style="background:#2e2c36;border:none;color:#fff;width:28px;height:28px;border-radius:50%;">›</button></div>';
+      }
+    });
+  };
+  setTimeout(function() { clonarBarraCal(); window.setModoCal('mes'); }, 600);
+})();
+</script>
 </body>
 </html>
