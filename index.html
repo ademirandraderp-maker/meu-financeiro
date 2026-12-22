@@ -616,5 +616,38 @@ setTimeout(function() {
   }, 800);
 })();
 </script>
+  <script translate="no">
+(function() {
+  if (!document.getElementById('modalPagarPro')) {
+    var m = document.createElement('div');
+    m.id = 'modalPagarPro'; m.className = 'modal';
+    m.innerHTML = '<div class="modal-box"><div style="display:flex;justify-content:space-between;margin-bottom:10px;"><strong style="font-size:18px;">💳 Confirmar / Editar Pagamento</strong><button onclick="fecharModal(\'modalPagarPro\')" style="background:none;border:none;color:#a1a0ab;font-size:22px;">✕</button></div><input type="hidden" id="pgFixaId" /><label style="font-size:13px;color:#a1a0ab;">Nome da conta</label><input id="pgNome" /><label style="font-size:13px;color:#a1a0ab;display:block;margin-top:8px;">Valor pago neste mês (R$)</label><input id="pgVal" type="number" step="0.01" /><label style="font-size:13px;color:#a1a0ab;display:block;margin-top:8px;">Data do pagamento</label><input id="pgData" type="date" /><select id="pgPag"><option>Pix / Débito</option><option>Dinheiro</option><option>Cartão de Crédito</option></select><button class="btn btn-roxo" style="margin-top:14px;" onclick="executarPagamentoPro()">✅ Salvar e Marcar como Pago</button></div>';
+    document.body.appendChild(m);
+  }
+  window.pagarFixa = function(id) {
+    var f = window.dados && window.dados.fixas && window.dados.fixas[id];
+    if (!f) return;
+    document.getElementById('pgFixaId').value = id;
+    document.getElementById('pgNome').value = f.nome;
+    document.getElementById('pgVal').value = f.val;
+    document.getElementById('pgData').value = new Date().toISOString().slice(0, 10);
+    document.getElementById('modalPagarPro').style.display = 'flex';
+  };
+  window.executarPagamentoPro = function() {
+    var id = document.getElementById('pgFixaId').value;
+    var f = window.dados.fixas[id]; if (!f) return;
+    var nm = document.getElementById('pgNome').value.trim() || f.nome;
+    var vf = parseFloat(document.getElementById('pgVal').value) || f.val;
+    var dt = document.getElementById('pgData').value || new Date().toISOString().slice(0, 10);
+    var pgForma = document.getElementById('pgPag').value;
+    f.nome = nm;
+    f.pagos = f.pagos || {}; f.pagos[window.mesAtual] = vf;
+    window.dados.trans = window.dados.trans || {};
+    window.dados.trans[String(Date.now())] = { tipo: 'desp', desc: 'Conta: ' + nm, val: vf, cat: 'Contas Fixas', pag: pgForma, mes: dt.slice(0, 7), data: dt, quem: window.pessoa || 'Celular 1' };
+    fecharModal('modalPagarPro');
+    if (window.gravar) window.gravar();
+  };
+})();
+</script>
 </body>
 </html>
