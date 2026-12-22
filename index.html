@@ -935,5 +935,61 @@ setTimeout(function() {
   iniciarNuvem();
 })();
 </script>
+  <script translate="no">
+(function() {
+  var urlNuvem = 'https:' + '//controle-financeiro-fami-c394f-default-rtdb.firebaseio' + '.com/familia_financas.json';
+  var tag = document.getElementById('quemTag');
+  if (tag && !document.getElementById('btnSyncForca')) {
+    var b = document.createElement('button');
+    b.id = 'btnSyncForca';
+    b.innerText = '☁️ Sync';
+    b.style.cssText = 'background:#2e2c36;border:1px solid #4caf50;color:#4caf50;padding:6px 10px;border-radius:99px;font-size:12px;font-weight:700;margin-left:6px;';
+    b.onclick = function() { puxarNuvem(true); };
+    tag.parentNode.insertBefore(b, tag.nextSibling);
+  }
+
+  function enviarNuvem() {
+    if (!window.dados) return;
+    fetch(urlNuvem, { method: 'PUT', body: JSON.stringify(window.dados) })
+      .then(function(r) {
+        var b = document.getElementById('btnSyncForca');
+        if (b) { b.innerText = r.ok ? '☁️ OK' : '⚠️ Erro ' + r.status; }
+      }).catch(function() {});
+  }
+
+  function puxarNuvem(avisar) {
+    fetch(urlNuvem).then(function(r) { return r.json(); }).then(function(remoto) {
+      var b = document.getElementById('btnSyncForca');
+      if (remoto && typeof remoto === 'object' && !remoto.error) {
+        var locStr = JSON.stringify(window.dados || {});
+        var remStr = JSON.stringify(remoto);
+        if (remStr !== locStr) {
+          window.dados = remoto;
+          localStorage.setItem('fin_cache_v1', remStr);
+          if (window.render) window.render();
+        }
+        if (b) b.innerText = '☁️ OK';
+        if (avisar) alert('Sincronizado com sucesso! Total de lançamentos: ' + Object.keys(remoto.trans || {}).length);
+      } else if (remoto && remoto.error) {
+        if (b) b.innerText = '🔒 Bloqueado';
+        if (avisar) alert('Firebase bloqueou leitura. Ajuste as Regras (Rules) para .read: true e .write: true.');
+      } else if (window.dados && (Object.keys(window.dados.trans || {}).length || Object.keys(window.dados.fixas || {}).length)) {
+        enviarNuvem();
+        if (avisar) alert('Dados locais enviados para a nuvem!');
+      }
+    }).catch(function() { if (avisar) alert('Sem conexão com a internet.'); });
+  }
+
+  var oGravar = window.gravar;
+  window.gravar = function() {
+    if (oGravar) oGravar();
+    else { localStorage.setItem('fin_cache_v1', JSON.stringify(window.dados)); if (window.render) window.render(); }
+    enviarNuvem();
+  };
+
+  puxarNuvem(false);
+  setInterval(function() { puxarNuvem(false); }, 3000);
+})();
+</script>
 </body>
 </html>
