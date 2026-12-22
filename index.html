@@ -1129,6 +1129,55 @@ setTimeout(function() {
   }, 1200);
 })();
 </script>
+<script translate="no">
+(function() {
+  function diffDiasReal(diaVenc, mesStr) {
+    var hoje = new Date();
+    hoje.setHours(0, 0, 0, 0);
+    var p = (mesStr || hoje.toISOString().slice(0, 7)).split('-').map(Number);
+    var venc = new Date(p[0], p[1] - 1, diaVenc, 0, 0, 0);
+    return Math.round((venc - hoje) / 86400000);
+  }
+
+  function corStatusReal(f, pg) {
+    if (pg) return '#4caf50';
+    var d = diffDiasReal(f.dia, window.mesAtual);
+    if (d < 0) return '#ef5350';
+    if (d <= 3) return '#fbbf24';
+    return '#ffffff';
+  }
+
+  setInterval(function() {
+    if (!window.dados) return;
+    var fmt = function(v) { return window.ocultar ? '••••••' : 'R$ ' + Number(v || 0).toFixed(2).replace('.', ','); };
+    var all = Object.entries(window.dados.fixas || {});
+
+    var contHome = document.getElementById('listaHome3Dias');
+    if (contHome) {
+      var prox = all.filter(function(e) {
+        var f = e[1], pg = f.pagos && f.pagos[window.mesAtual] !== undefined;
+        return !pg && diffDiasReal(f.dia, window.mesAtual) <= 3;
+      });
+      var h1 = prox.map(function(e) {
+        var id = e[0], f = e[1], d = diffDiasReal(f.dia, window.mesAtual), cor = corStatusReal(f, false);
+        return '<div class="linha" style="padding:12px 0;gap:10px;"><div style="color:' + cor + ';flex:1;"><b style="font-size:16px;">' + f.nome + '</b><div style="font-size:13px;margin-top:2px;">' + (d < 0 ? 'Venceu dia ' : 'Vence dia ') + f.dia + ' • ' + fmt(f.val) + '</div></div><div style="display:flex;gap:6px;flex:none;"><button onclick="pagarFixa(\'' + id + '\')" style="background:#22c55e;border:none;color:#052e16;font-weight:800;font-size:13px;padding:8px 12px;border-radius:10px;">Pagar</button><button onclick="abrirFixaModal(\'' + id + '\')" style="background:#2e2c36;border:1px solid #444152;color:#fff;font-size:13px;padding:8px 10px;border-radius:10px;">Editar</button></div></div>';
+      }).join('') || '<div style="font-size:13px;color:#4caf50;padding:6px 0;">✅ Nenhuma conta vencendo nos próximos 3 dias!</div>';
+      if (contHome.getAttribute('data-real') !== h1) { contHome.innerHTML = h1; contHome.setAttribute('data-real', h1); }
+    }
+
+    var boxFix = document.getElementById('boxFixas');
+    if (boxFix) {
+      var h2 = all.map(function(e) {
+        var id = e[0], f = e[1], pg = f.pagos && f.pagos[window.mesAtual] !== undefined, cor = corStatusReal(f, pg);
+        var acoes = pg
+          ? '<span style="background:rgba(76,175,80,.15);color:#4caf50;font-weight:700;font-size:12px;padding:6px 10px;border-radius:10px;">✓ Pago</span>'
+          : '<button onclick="pagarFixa(\'' + id + '\')" style="background:#22c55e;border:none;color:#052e16;font-weight:800;font-size:13px;padding:8px 12px;border-radius:10px;">Pagar</button>';
+        return '<div class="linha" style="gap:10px;"><div style="color:' + cor + ';flex:1;"><b style="font-size:16px;">' + f.nome + '</b><div style="font-size:14px;margin-top:2px;">Vence dia ' + f.dia + ' • ' + (pg ? 'Pago: ' + fmt(f.pagos[window.mesAtual]) : fmt(f.val)) + '</div></div><div style="display:flex;gap:6px;flex:none;">' + acoes + '<button onclick="abrirFixaModal(\'' + id + '\')" style="background:#2e2c36;border:1px solid #444152;color:#fff;font-size:13px;padding:8px 10px;border-radius:10px;">Editar</button></div></div>';
+      }).join('') || '<p style="color:#a1a0ab;">Nenhuma conta fixa cadastrada.</p>';
+      if (boxFix.getAttribute('data-real') !== h2) { boxFix.innerHTML = h2; boxFix.setAttribute('data-real', h2); }
+    }
+  }, 500);
+})();
+</script>
 </body>
 </html>
-
