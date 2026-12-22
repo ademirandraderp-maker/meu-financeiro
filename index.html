@@ -696,5 +696,41 @@ setTimeout(function() {
   }, 850);
 })();
 </script>
+  <script translate="no">
+(function() {
+  function corStatus(f, pg, hoje) {
+    if (pg) return '#4caf50';
+    if (f.dia < hoje) return '#ef5350';
+    if (f.dia <= hoje + 3) return '#fbbf24';
+    return '#ffffff';
+  }
+  setInterval(function() {
+    if (!window.dados) return;
+    var fmt = function(v) { return window.ocultar ? '••••••' : 'R$ ' + Number(v || 0).toFixed(2).replace('.', ','); };
+    var hoje = new Date().getDate();
+    var all = Object.entries(window.dados.fixas || {});
+
+    var al = document.getElementById('alertaFixas');
+    if (al) {
+      var prox = all.filter(function(e) { var f = e[1], pg = f.pagos && f.pagos[window.mesAtual] !== undefined; return !pg && f.dia <= hoje + 3; });
+      var itensHome = prox.map(function(e) {
+        var id = e[0], f = e[1], cor = corStatus(f, false, hoje);
+        return '<div class="linha" style="padding:10px 0;"><div style="display:flex;align-items:center;gap:10px;flex:1;"><input type="checkbox" onclick="pagarFixa(\'' + id + '\')" style="width:24px;height:24px;margin:0;flex:none;" /><div onclick="pagarFixa(\'' + id + '\')" style="color:' + cor + ';flex:1;cursor:pointer;"><b style="font-size:15px;">' + f.nome + '</b><div style="font-size:13px;">' + (f.dia < hoje ? 'Venceu dia ' : 'Vence dia ') + f.dia + ' • ' + fmt(f.val) + '</div></div></div><button onclick="abrirFixaModal(\'' + id + '\')" style="background:none;border:none;color:#fff;font-size:22px;padding:4px 10px;">⋮</button></div>';
+      }).join('') || '<div style="font-size:13px;color:#4caf50;padding:4px 0;">✅ Nenhuma conta vencendo nos próximos 3 dias!</div>';
+      var h1 = '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><h3 style="margin:0;font-size:16px;">🔔 Próximos Vencimentos (3d)</h3><button onclick="abrirAba(\'contas\',document.querySelectorAll(\'nav button\')[3])" style="background:#2e2c36;border:1px solid #8a56ac;color:#d8b4fe;padding:6px 12px;border-radius:10px;font-size:13px;font-weight:700;">Ver Todas ›</button></div>' + itensHome + '</div>';
+      if (al.getAttribute('data-h') !== h1) { al.innerHTML = h1; al.setAttribute('data-h', h1); }
+    }
+
+    var boxFix = document.getElementById('boxFixas');
+    if (boxFix) {
+      var h2 = all.map(function(e) {
+        var id = e[0], f = e[1], pg = f.pagos && f.pagos[window.mesAtual] !== undefined, cor = corStatus(f, pg, hoje);
+        return '<div class="linha"><div style="display:flex;align-items:center;gap:12px;flex:1;"><input type="checkbox" ' + (pg ? 'checked disabled' : 'onclick="pagarFixa(\'' + id + '\')"') + ' style="width:24px;height:24px;margin:0;flex:none;" /><div onclick="' + (pg ? '' : 'pagarFixa(\'' + id + '\')') + '" style="color:' + cor + ';flex:1;cursor:pointer;"><b style="font-size:16px;">' + f.nome + '</b><div style="font-size:14px;">Vence dia ' + f.dia + ' • ' + (pg ? 'Pago: ' + fmt(f.pagos[window.mesAtual]) : fmt(f.val)) + '</div></div></div><button onclick="abrirFixaModal(\'' + id + '\')" style="background:none;border:none;color:#fff;font-size:24px;padding:4px 10px;">⋮</button></div>';
+      }).join('') || '<p style="color:#a1a0ab;">Nenhuma conta fixa cadastrada.</p>';
+      if (boxFix.getAttribute('data-h') !== h2) { boxFix.innerHTML = h2; boxFix.setAttribute('data-h', h2); }
+    }
+  }, 500);
+})();
+</script>
 </body>
 </html>
