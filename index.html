@@ -403,5 +403,26 @@ function render() {
 }
 render();
 </script>
+  <script>
+(function() {
+  var origRender = window.render;
+  window.render = function() {
+    origRender();
+    var fmt = function(v) { return window.ocultar ? '••••••' : 'R$ ' + Number(v || 0).toFixed(2).replace('.', ','); };
+    var ts = Object.entries(window.dados.trans || {}).filter(function(e) { return e[1].mes === window.mesAtual; });
+    var box = document.getElementById('boxTrans');
+    if (box) {
+      box.innerHTML = ts.slice().reverse().map(function(e) {
+        var id = e[0], t = e[1];
+        return '<div class="linha"><div><b>' + iconeCat(t.cat) + ' ' + t.desc + '</b><div style="font-size:13px;color:#a1a0ab;">' + t.cat + ' • ' + t.pag + ' • ' + t.quem + '</div></div><div style="display:flex;align-items:center;gap:8px;"><span style="font-weight:800;font-size:16px;color:' + (t.tipo === 'rec' ? '#4caf50' : '#ef5350') + ';">' + (t.tipo === 'rec' ? '+' : '-') + fmt(t.val) + '</span><button onclick="editarTransModal(\'' + id + '\')" style="background:none;border:none;color:#fff;font-size:24px;padding:4px 10px;">⋮</button></div></div>';
+      }).join('') || '<p style="color:#a1a0ab;">Nenhum lançamento neste mês.</p>';
+    }
+  };
+  window.render();
+})();
+</script>
+</body>
+</html>
+
 </body>
 </html>
