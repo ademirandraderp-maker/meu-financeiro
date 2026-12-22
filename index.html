@@ -423,6 +423,8 @@ render();
 </script>
   <script>
 (function() {
+<script translate="no">
+(function() {
   var diasAnt = parseInt(localStorage.getItem('fin_dias_alerta') || '3');
   var tc = document.getElementById('tab-contas');
   if (tc && !document.getElementById('boxConfigAlerta')) {
@@ -448,7 +450,7 @@ render();
     var corpo = lista.join(' | ');
     if (navigator.serviceWorker && navigator.serviceWorker.ready) {
       navigator.serviceWorker.ready.then(function(reg) {
-        reg.showNotification(titulo, { body: corpo, vibrate:, tag: 'contas-plenasul' });
+        reg.showNotification(titulo, { body: corpo, vibrate:, tag: 'contas-fin' });
       }).catch(function() { new Notification(titulo, { body: corpo }); });
     } else { new Notification(titulo, { body: corpo }); }
   }
@@ -471,11 +473,5 @@ render();
   window.render();
 })();
 </script>
-</body>
-</html>
-
-</body>
-</html>
-
 </body>
 </html>
