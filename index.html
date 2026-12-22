@@ -517,6 +517,14 @@ setTimeout(function() {
   }, 1500);
 }, 500);
 </script>
+ <script translate="no">
+(function() {
+  window.ocultar = true;
+  var bo = document.getElementById('btnOlho');
+  if (bo) bo.innerText = '🙈';
+  if (window.render) window.render();
+})();
+</script>
 </body>
 </html>
 
