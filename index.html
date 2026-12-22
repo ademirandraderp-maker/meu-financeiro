@@ -1324,5 +1324,23 @@ setTimeout(function() {
   setInterval(loopUnico, 600);
 })();
 </script>
+<script translate="no">
+(function() {
+  var origMudarMes = window.mudarMes;
+  window.mudarMes = function(d) {
+    if (origMudarMes) origMudarMes(d);
+    var boxFix = document.getElementById('boxFixas');
+    if (boxFix) boxFix.removeAttribute('data-u');
+    var contHome = document.getElementById('listaHome3Dias');
+    if (contHome) contHome.removeAttribute('data-u');
+  };
+  var origRender = window.render;
+  window.render = function() {
+    if (origRender) origRender();
+    var boxFix = document.getElementById('boxFixas');
+    if (boxFix) boxFix.removeAttribute('data-u');
+  };
+})();
+</script>
 </body>
 </html>
