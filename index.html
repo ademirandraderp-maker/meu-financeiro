@@ -198,5 +198,111 @@ function render() {
   document.getElementById('boxCartoes').innerHTML = Object.entries(dados.cartoes || {}).map(([id, c]) => '<div class="linha"><div><b>' + c.nome + '</b><div style="font-size:13px;color:#a1a0ab;">Limite: ' + fmt(c.lim) + '</div></div><button onclick="refDB.child(\'cartoes/' + id + '\').remove()" style="background:none;border:none;color:#a1a0ab;">✕</button></div>').join('');
 }
 </script>
+  <script>
+(function() {
+  window.dados = JSON.parse(localStorage.getItem('fin_cache_v1') || '{"trans":{},"fixas":{},"cartoes":{},"cats":[]}');
+  window.mesAtual = new Date().toISOString().slice(0, 7);
+  window.ocultar = false;
+  window.pessoa = localStorage.getItem('fin_pessoa') || 'Celular 1';
+  var ref = null;
+
+  function conectarNuvem() {
+    if (typeof firebase === 'undefined') return;
+    if (!firebase.apps.length) {
+      firebase.initializeApp({
+        apiKey: "AIzaSyD5vqPtmsdtgA-Tgmsz7XKY3KMt-RPZoa8",
+        authDomain: "controle-financeiro-fami-c394f" + ".firebaseapp.com",
+        databaseURL: "https://" + "controle-financeiro-fami-c394f" + "-default-rtdb" + ".firebaseio.com",
+        projectId: "controle-financeiro-fami-c394f",
+        storageBucket: "controle-financeiro-fami-c394f.firebasestorage.app",
+        messagingSenderId: "13829337537",
+        appId: "1:13829337537:web:db5b482b6210b9779bbf40"
+      });
+    }
+    ref = firebase.database().ref('familia_financas');
+    ref.on('value', function(s) {
+      if (s.val()) { window.dados = s.val(); localStorage.setItem('fin_cache_v1', JSON.stringify(window.dados)); render(); }
+    });
+  }
+  conectarNuvem();
+
+  window.gravar = function() {
+    localStorage.setItem('fin_cache_v1', JSON.stringify(window.dados));
+    if (ref) { try { ref.set(window.dados); } catch (e) {} }
+    render();
+  };
+
+  window.toggleOlho = function() {
+    window.ocultar = !window.ocultar;
+    var b = document.getElementById('btnOlho'); if (b) b.innerText = window.ocultar ? '🙈' : '👁️';
+    render();
+  };
+
+  var baseCats = ['Alimentação / Mercado', 'Farmácia / Saúde', 'Combustível / Transporte', 'Contas Fixas', 'Casa / Manutenção', 'Lazer', 'Vestuário', 'Salário / Comissão', 'Outros'];
+  function montarCats() {
+    var sel = document.getElementById('mCat'); if (!sel) return;
+    var todas = baseCats.concat((window.dados.cats || []).filter(function(c) { return baseCats.indexOf(c) === -1; }));
+    sel.innerHTML = todas.map(function(c) { return '<option value="' + c + '">' + c + '</option>'; }).join('') + '<option value="__nova__">+ Criar Nova Categoria...</option>';
+    sel.onchange = function() {
+      if (this.value === '__nova__') {
+        var nc = prompt('Nome da nova categoria (Ex: Pet, Escola, Oficina):');
+        if (nc && nc.trim()) { window.dados.cats = window.dados.cats || []; window.dados.cats.push(nc.trim()); gravar(); montarCats(); this.value = nc.trim(); }
+        else { this.selectedIndex = 0; }
+      }
+    };
+  }
+  montarCats();
+  window.salvarForm = function() {
+    var v = parseFloat(document.getElementById('mVal').value);
+    if (!v) return alert('Informe o valor');
+    var id = String(Date.now());
+    window.dados.trans = window.dados.trans || {};
+    window.dados.trans[id] = { tipo: document.getElementById('mTipo').value, desc: document.getElementById('mDesc').value || 'Lançamento', val: v, cat: document.getElementById('mCat').value, pag: document.getElementById('mPag').value, mes: window.mesAtual, data: new Date().toISOString().slice(0, 10), quem: window.pessoa };
+    document.getElementById('mDesc').value = ''; document.getElementById('mVal').value = '';
+    fecharModal(); gravar();
+  };
+
+  window.lancarVoz = function() {
+    var inp = document.getElementById('inpVoz'), txt = (inp.value || '').trim();
+    if (!txt) return;
+    var m = txt.replace(/(\d+)\.(\d{3})/g, '$1$2').match(/(\d+[.,]?\d*)/);
+    if (!m) return alert('Informe o valor. Ex: Mercado 30');
+    var val = parseFloat(m[1].replace(',', '.'));
+    var rec = /receb|ganh|salari|comiss|deposit/i.test(txt);
+    var cat = /mercad|super|feira|acoug|padar|lanch|restaur|pizz|ifood|comida|cafe/i.test(txt) ? 'Alimentação / Mercado' :
+              (/farmac|drog|remed|medic|dentist|hospit|exam|saud/i.test(txt) ? 'Farmácia / Saúde' :
+              (/gasol|combust|etanol|diesel|posto|uber|estacion|pedag|oficin/i.test(txt) ? 'Combustível / Transporte' :
+              (/luz|energi|copel|agua|sanepar|internet|alug|condom|telefon|fatur|boleto/i.test(txt) ? 'Contas Fixas' :
+              (/casa|reforma|movel|limpez/i.test(txt) ? 'Casa / Manutenção' :
+              (/roup|calcad|tenis|camis/i.test(txt) ? 'Vestuário' :
+              (/lazer|cinem|viag|passei|present/i.test(txt) ? 'Lazer' : (rec ? 'Salário / Comissão' : 'Outros')))))));
+    (window.dados.cats || []).forEach(function(c) { if (txt.toLowerCase().indexOf(c.toLowerCase()) !== -1) cat = c; });
+    var pag = /credit|cart|parcel/i.test(txt) ? 'Cartão de Crédito' : (/dinheir|especie/i.test(txt) ? 'Dinheiro' : 'Pix / Débito');
+    window.dados.trans = window.dados.trans || {};
+    window.dados.trans[String(Date.now())] = { tipo: rec ? 'rec' : 'desp', desc: txt.charAt(0).toUpperCase() + txt.slice(1) + ' (' + cat + ')', val: val, cat: cat, pag: pag, mes: window.mesAtual, data: new Date().toISOString().slice(0, 10), quem: window.pessoa };
+    inp.value = ''; gravar();
+  };
+
+  window.salvarFixa = function() {
+    var nome = document.getElementById('cfNome').value.trim(), val = parseFloat(document.getElementById('cfVal').value), dia = parseInt(document.getElementById('cfDia').value) || 10;
+    if (!nome || !val) return alert('Preencha nome e valor');
+    window.dados.fixas = window.dados.fixas || {};
+    window.dados.fixas[String(Date.now())] = { nome: nome, val: val, dia: dia, pagos: {} };
+    document.getElementById('cfNome').value = ''; document.getElementById('cfVal').value = ''; gravar();
+  };
+
+  window.pagarFixa = function(id) {
+    var f = window.dados.fixas[id], vn = prompt('Confirmar valor pago neste mês (R$):', f.val);
+    if (vn === null) return;
+    var vf = parseFloat(vn.replace(',', '.')) || f.val;
+    f.pagos = f.pagos || {}; f.pagos[window.mesAtual] = vf;
+    window.dados.trans = window.dados.trans || {};
+    window.dados.trans[String(Date.now())] = { tipo: 'desp', desc: 'Conta: ' + f.nome, val: vf, cat: 'Contas Fixas', pag: 'Pix / Débito', mes: window.mesAtual, data: new Date().toISOString().slice(0, 10), quem: window.pessoa };
+    gravar();
+  };
+
+  render();
+})();
+</script>
 </body>
 </html>
