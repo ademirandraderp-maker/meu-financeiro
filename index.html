@@ -428,50 +428,49 @@ render();
   var diasAnt = parseInt(localStorage.getItem('fin_dias_alerta') || '3');
   var tc = document.getElementById('tab-contas');
   if (tc && !document.getElementById('boxConfigAlerta')) {
-    var cfg = document.createElement('div'); cfg.id = 'boxConfigAlerta'; cfg.className = 'card';
-    cfg.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><span>🔔 Avisar com antecedência:</span><select id="selDiasAlerta" style="width:auto;margin:0;padding:8px 12px;" onchange="mudarDiasAlerta(this.value)"><option value="0">No dia</option><option value="1">1 dia antes</option><option value="3">3 dias antes</option><option value="5">5 dias antes</option><option value="7">7 dias antes</option><option value="10">10 dias antes</option></select></div><button class="btn btn-sec" id="btnPermNotif" onclick="pedirNotif()">📲 Ativar Notificações na Barra do Celular</button>';
+    var cfg = document.createElement('div');
+    cfg.id = 'boxConfigAlerta';
+    cfg.className = 'card';
+    cfg.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><span>🔔 Avisar antes:</span><select id="selDiasAlerta" style="width:auto;margin:0;padding:8px 12px;"><option value="0">No dia</option><option value="1">1 dia antes</option><option value="3">3 dias antes</option><option value="5">5 dias antes</option><option value="7">7 dias antes</option></select></div><button class="btn btn-sec" onclick="ativarNotifDireto()">📲 Ativar Notificações no Celular</button>';
     tc.insertBefore(cfg, tc.firstChild);
-    document.getElementById('selDiasAlerta').value = String(diasAnt);
+    var s = document.getElementById('selDiasAlerta');
+    s.value = String(diasAnt);
+    s.onchange = function() {
+      diasAnt = parseInt(this.value);
+      localStorage.setItem('fin_dias_alerta', String(diasAnt));
+      localStorage.removeItem('notif_dia_enviada');
+      if (window.render) window.render();
+    };
   }
-  window.mudarDiasAlerta = function(v) {
-    diasAnt = parseInt(v); localStorage.setItem('fin_dias_alerta', String(diasAnt));
-    localStorage.removeItem('notif_dia_enviada'); render();
-  };
-  window.pedirNotif = function() {
-    if (!('Notification' in window)) return alert('Seu navegador não suporta notificações.');
+  window.ativarNotifDireto = function() {
+    if (!('Notification' in window)) return alert('Navegador sem suporte.');
     Notification.requestPermission().then(function(p) {
-      if (p === 'granted') { localStorage.removeItem('notif_dia_enviada'); dispararNotifAndroid(['Teste: Notificações ativadas com sucesso!']); }
-      else alert('Permissão negada. Ative nas configurações do app no Android.');
+      if (p === 'granted') {
+        localStorage.removeItem('notif_dia_enviada');
+        new Notification('🔔 Controle Familiar', { body: 'Notificações ativadas com sucesso!' });
+      } else {
+        alert('Ative as notificações nas configurações do Chrome/App no Android.');
+      }
     });
   };
-  function dispararNotifAndroid(lista) {
-    if (!('Notification' in window) || Notification.permission !== 'granted') return;
-    var titulo = '🔔 Contas a Pagar (' + lista.length + ')';
-    var corpo = lista.join(' | ');
-    if (navigator.serviceWorker && navigator.serviceWorker.ready) {
-      navigator.serviceWorker.ready.then(function(reg) {
-        reg.showNotification(titulo, { body: corpo, tag: 'contas-fin' });
-      }).catch(function() { new Notification(titulo, { body: corpo }); });
-    } else { new Notification(titulo, { body: corpo }); }
-  }
-  if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(function() {}); }
   var origR = window.render;
   window.render = function() {
-    origR();
-    var hojeObj = new Date(), hoje = hojeObj.getDate(), chaveHoje = hojeObj.toISOString().slice(0, 10), pend = [];
-    Object.values(window.dados.fixas || {}).forEach(function(f) {
+    if (origR) origR();
+    var hojeObj = new Date(), hoje = hojeObj.getDate(), ch = hojeObj.toISOString().slice(0, 10), pend = [];
+    Object.values((window.dados && window.dados.fixas) || {}).forEach(function(f) {
       var pg = f.pagos && f.pagos[window.mesAtual] !== undefined;
-      if (!pg && f.dia <= hoje + diasAnt) pend.push(f.nome + ' (dia ' + f.dia + ' - R$ ' + Number(f.val).toFixed(2).replace('.', ',') + ')');
+      if (!pg && f.dia <= hoje + diasAnt) pend.push(f.nome + ' (dia ' + f.dia + ')');
     });
     var al = document.getElementById('alertaFixas');
-    if (al) al.innerHTML = pend.length ? '<div class="card" style="border-color:#f59e0b;background:#292118;"><b style="color:#fbbf24;">🔔 Contas próximas / vencidas (' + diasAnt + 'd antes):</b><div style="font-size:14px;margin-top:6px;">' + pend.join('<br>') + '</div></div>' : '';
-    if (pend.length && localStorage.getItem('notif_dia_enviada') !== chaveHoje) {
-      localStorage.setItem('notif_dia_enviada', chaveHoje);
-      dispararNotifAndroid(pend);
+    if (al) al.innerHTML = pend.length ? '<div class="card" style="border-color:#f59e0b;background:#292118;"><b style="color:#fbbf24;">🔔 Contas vencendo (' + diasAnt + 'd antes):</b><div style="font-size:14px;margin-top:6px;">' + pend.join(' • ') + '</div></div>' : '';
+    if (pend.length && localStorage.getItem('notif_dia_enviada') !== ch && 'Notification' in window && Notification.permission === 'granted') {
+      localStorage.setItem('notif_dia_enviada', ch);
+      new Notification('🔔 Contas a Pagar', { body: pend.join(' | ') });
     }
   };
-  window.render();
+  if (window.render) window.render();
 })();
 </script>
 </body>
 </html>
+
