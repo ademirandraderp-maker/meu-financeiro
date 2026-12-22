@@ -525,6 +525,53 @@ setTimeout(function() {
   if (window.render) window.render();
 })();
 </script>
+  <script translate="no">
+(function() {
+  var inpD = document.createElement('input');
+  inpD.type = 'date'; inpD.id = 'mData';
+  var mVal = document.getElementById('mVal');
+  if (mVal) mVal.parentNode.insertBefore(inpD, mVal.nextSibling);
+
+  var origNovo = window.novoLancamentoModal;
+  window.novoLancamentoModal = function() {
+    origNovo();
+    document.getElementById('mData').value = new Date().toISOString().slice(0, 10);
+  };
+  var origEdit = window.editarTransModal;
+  window.editarTransModal = function(id) {
+    origEdit(id);
+    var t = window.dados.trans[id];
+    if (t) document.getElementById('mData').value = t.data || new Date().toISOString().slice(0, 10);
+  };
+  var origSalvar = window.salvarForm;
+  window.salvarForm = function() {
+    var dEscolhida = document.getElementById('mData').value || new Date().toISOString().slice(0, 10);
+    var idAntes = document.getElementById('editTransId').value;
+    origSalvar();
+    var ids = Object.keys(window.dados.trans || {});
+    var idFinal = idAntes || ids[ids.length - 1];
+    if (idFinal && window.dados.trans[idFinal]) {
+      window.dados.trans[idFinal].data = dEscolhida;
+      window.dados.trans[idFinal].mes = dEscolhida.slice(0, 7);
+      if (window.gravar) window.gravar();
+    }
+  };
+  var origR = window.render;
+  window.render = function() {
+    origR();
+    var fmt = function(v) { return window.ocultar ? '••••••' : 'R$ ' + Number(v || 0).toFixed(2).replace('.', ','); };
+    var ts = Object.entries(window.dados.trans || {}).filter(function(e) { return e[1].mes === window.mesAtual; });
+    var box = document.getElementById('boxTrans');
+    if (box) {
+      box.innerHTML = ts.slice().reverse().map(function(e) {
+        var id = e[0], t = e[1], dt = (t.data || '').split('-').reverse().slice(0, 2).join('/');
+        return '<div class="linha"><div><b>' + iconeCat(t.cat) + ' ' + t.desc + '</b><div style="font-size:13px;color:#a1a0ab;">' + (dt ? '📅 ' + dt + ' • ' : '') + t.cat + ' • ' + t.pag + ' • ' + t.quem + '</div></div><div style="display:flex;align-items:center;gap:8px;"><span style="font-weight:800;font-size:16px;color:' + (t.tipo === 'rec' ? '#4caf50' : '#ef5350') + ';">' + (t.tipo === 'rec' ? '+' : '-') + fmt(t.val) + '</span><button onclick="editarTransModal(\'' + id + '\')" style="background:none;border:none;color:#fff;font-size:24px;padding:4px 10px;">⋮</button></div></div>';
+      }).join('') || '<p style="color:#a1a0ab;">Nenhum lançamento neste mês.</p>';
+    }
+  };
+  if (window.render) window.render();
+})();
+</script>
 </body>
 </html>
 
