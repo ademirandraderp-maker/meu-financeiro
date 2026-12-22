@@ -1342,5 +1342,69 @@ setTimeout(function() {
   };
 })();
 </script>
+<script translate="no">
+(function() {
+  var origSalvarFixa = window.salvarFixa;
+  window.salvarFixa = function() {
+    var antes = Object.keys((window.dados && window.dados.fixas) || {});
+    if (origSalvarFixa) origSalvarFixa();
+    var depois = Object.keys((window.dados && window.dados.fixas) || {});
+    var novoId = depois.find(function(id) { return antes.indexOf(id) === -1; });
+    if (novoId && window.dados.fixas[novoId]) {
+      var f = window.dados.fixas[novoId];
+      var hoje = new Date();
+      var y = hoje.getFullYear(), m = hoje.getMonth() + 1, d = hoje.getDate();
+      if (Number(f.dia) < d) {
+        m++;
+        if (m > 12) { m = 1; y++; }
+      }
+      f.inicioMes = y + '-' + String(m).padStart(2, '0');
+      if (window.gravar) window.gravar();
+    }
+  };
+
+  setInterval(function() {
+    if (!window.dados || !window.dados.fixas) return;
+    var hoje = new Date(), y = hoje.getFullYear(), m = hoje.getMonth() + 1, d = hoje.getDate();
+    var mudou = false;
+    Object.values(window.dados.fixas).forEach(function(f) {
+      if (!f.inicioMes) {
+        var pg = f.pagos && Object.keys(f.pagos).length > 0;
+        if (!pg && Number(f.dia) < d) {
+          var ny = y, nm = m + 1;
+          if (nm > 12) { nm = 1; ny++; }
+          f.inicioMes = ny + '-' + String(nm).padStart(2, '0');
+          mudou = true;
+        } else {
+          f.inicioMes = y + '-' + String(m).padStart(2, '0');
+          mudou = true;
+        }
+      }
+    });
+    if (mudou && window.gravar) window.gravar();
+
+    var boxFix = document.getElementById('boxFixas');
+    if (boxFix) {
+      Array.from(boxFix.querySelectorAll('.linha')).forEach(function(row) {
+        var titulo = (row.querySelector('b') || {}).innerText || '';
+        var fObj = Object.values(window.dados.fixas).find(function(x) { return x.nome === titulo; });
+        if (fObj && fObj.inicioMes && window.mesAtual < fObj.inicioMes) {
+          row.style.display = 'none';
+        }
+      });
+    }
+    var contHome = document.getElementById('listaHome3Dias');
+    if (contHome) {
+      Array.from(contHome.querySelectorAll('.linha')).forEach(function(row) {
+        var titulo = (row.querySelector('b') || {}).innerText || '';
+        var fObj = Object.values(window.dados.fixas).find(function(x) { return x.nome === titulo; });
+        if (fObj && fObj.inicioMes && window.mesAtual < fObj.inicioMes) {
+          row.style.display = 'none';
+        }
+      });
+    }
+  }, 500);
+})();
+</script>
 </body>
 </html>
