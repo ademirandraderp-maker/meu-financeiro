@@ -8,100 +8,103 @@
 <script src="https://gstatic.com"></script>
 <script src="https://gstatic.com"></script>
 <style>
-:root{--roxo:#7c3aed;--roxo-esc:#5b21b6;--verde:#10b981;--verm:#ef4444;--bg:#f3f4f6;--card:#ffffff;--txt:#111827;--mut:#6b7280}
 *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-body{background:var(--bg);color:var(--txt);padding-bottom:84px}
-header{background:linear-gradient(135deg,var(--roxo),var(--roxo-esc));color:#fff;padding:16px 16px 36px;border-radius:0 0 24px 24px}
-.top-bar{display:flex;justify-content:space-between;align-items:center}
-.mes-nav{display:flex;align-items:center;gap:12px;justify-content:center;margin-top:10px;font-weight:700}
-.mes-nav button{background:rgba(255,255,255,.2);border:none;color:#fff;width:30px;height:30px;border-radius:50%;font-weight:700}
-.card{background:var(--card);border-radius:18px;padding:16px;margin:12px 14px;box-shadow:0 4px 14px rgba(0,0,0,.05)}
-.saldo-card{margin-top:-24px}
-.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
-.btn{width:100%;padding:12px;border:none;border-radius:12px;font-weight:700;font-size:14px;cursor:pointer}
-.btn-roxo{background:var(--roxo);color:#fff}
-.btn-out{background:#f9fafb;border:1px solid #e5e7eb;color:var(--txt)}
-input,select{width:100%;padding:11px;border:1px solid #d1d5db;border-radius:12px;font-size:14px;margin-top:6px;background:#fff}
-.item{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid #f3f4f6}
-.item:last-child{border-bottom:none}
-.fab{position:fixed;bottom:76px;right:18px;width:56px;height:56px;border-radius:50%;background:var(--roxo);color:#fff;border:none;font-size:28px;box-shadow:0 6px 18px rgba(124,58,237,.45);z-index:50}
-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;border-top:1px solid #e5e7eb;height:64px;z-index:40}
-nav button{flex:1;background:none;border:none;color:var(--mut);font-size:11px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
-nav button.active{color:var(--roxo)}
+body{background:#131217;color:#ffffff;padding-bottom:96px;font-size:16px}
+.topo{background:#232129;border-radius:0 0 32px 32px;padding:18px 18px 28px;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.4)}
+.top-info{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.mes-nav{display:flex;justify-content:center;align-items:center;gap:18px;font-size:21px;font-weight:700;margin-bottom:10px}
+.mes-nav button{background:#2e2c36;border:none;color:#fff;width:36px;height:36px;border-radius:50%;font-size:20px}
+.saldo-lbl{font-size:15px;color:#a1a0ab}
+.saldo-val{font-size:38px;font-weight:800;margin:4px 0;letter-spacing:-.5px}
+.btn-olho{background:transparent;border:none;color:#a1a0ab;font-size:24px;padding:6px 14px;cursor:pointer;margin-bottom:12px}
+.rd-row{display:flex;justify-content:space-around;align-items:center;text-align:left;padding-top:4px}
+.rd-item{display:flex;align-items:center;gap:12px}
+.circ{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;color:#fff}
+.card{background:#1c1b22;border:1px solid #2e2c38;border-radius:22px;padding:18px;margin:14px}
+.card h3{font-size:18px;margin-bottom:12px}
+.btn{width:100%;padding:14px;border:none;border-radius:14px;font-weight:700;font-size:16px;cursor:pointer}
+.btn-roxo{background:#8a56ac;color:#fff}
+.btn-sec{background:#282630;border:1px solid #3c3a47;color:#fff}
+input,select{width:100%;padding:14px;border:1px solid #3c3a47;border-radius:14px;font-size:16px;margin-top:8px;background:#26242e;color:#fff}
+.linha{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid #2a2833}
+.linha:last-child{border-bottom:none}
+nav{position:fixed;bottom:0;left:0;right:0;background:#1c1b22;border-top:1px solid #2e2c38;height:76px;display:flex;justify-content:space-around;align-items:center;z-index:50}
+nav button{background:none;border:none;color:#a1a0ab;font-size:13px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:4px}
+nav button.active{color:#b388eb}
+.fab{width:62px;height:62px;border-radius:50%;background:#8a56ac;color:#fff;border:none;font-size:34px;margin-top:-28px;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 20px rgba(138,86,172,.5)}
 .tab{display:none}.tab.active{display:block}
-.badge{font-size:11px;padding:3px 8px;border-radius:99px;font-weight:700}
 </style>
 </head>
 <body>
 <div id="tab-home" class="tab active">
-  <div class="topo-mobills">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-      <span id="quemBadge" style="font-size:12px;background:#282630;padding:4px 10px;border-radius:99px;color:#c4b5fd;" onclick="trocarPessoa()">👤 Usuário</span>
-      <span style="font-size:11px;color:#22c55e;">● Sincronizado</span>
+  <div class="topo">
+    <div class="top-info">
+      <span id="quemTag" onclick="mudarPessoa()" style="background:#2e2c36;padding:6px 12px;border-radius:99px;font-size:13px;color:#d8b4fe;">👤 Usuário</span>
+      <span id="statusSync" style="font-size:13px;color:#4caf50;font-weight:600;">● Nuvem Ativa</span>
     </div>
-    <div class="mes-row"><button onclick="mudarMes(-1)">‹</button><span id="lblMes">Dezembro 2026</span><button onclick="mudarMes(1)">›</button></div>
+    <div class="mes-nav"><button onclick="mudarMes(-1)">‹</button><span id="lblMes">Dezembro 2026</span><button onclick="mudarMes(1)">›</button></div>
     <div class="saldo-lbl">Saldo em contas</div>
     <div class="saldo-val" id="valSaldo">R$ 0,00</div>
-    <button class="olho-btn" onclick="toggleOlho()">👁️</button>
-    <div class="rec-desp">
-      <div class="rd-box"><div class="circ" style="background:var(--verde);">↑</div><div><div style="font-size:12px;color:var(--mut);">Receitas</div><div id="valRec" style="color:var(--verde);font-weight:800;font-size:16px;">R$ 0,00</div></div></div>
-      <div class="rd-box"><div class="circ" style="background:var(--verm);">↓</div><div><div style="font-size:12px;color:var(--mut);">Despesas</div><div id="valDesp" style="color:var(--verm);font-weight:800;font-size:16px;">R$ 0,00</div></div></div>
+    <button class="btn-olho" id="btnOlho" onclick="toggleOlho()">👁️</button>
+    <div class="rd-row">
+      <div class="rd-item"><div class="circ" style="background:#4caf50;">↑</div><div><div style="font-size:14px;color:#a1a0ab;">Receitas</div><div id="valRec" style="color:#4caf50;font-weight:800;font-size:18px;">R$ 0,00</div></div></div>
+      <div class="rd-item"><div class="circ" style="background:#ef5350;">↓</div><div><div style="font-size:14px;color:#a1a0ab;">Despesas</div><div id="valDesp" style="color:#ef5350;font-weight:800;font-size:18px;">R$ 0,00</div></div></div>
     </div>
   </div>
-  <div id="boxAlertasHome"></div>
+  <div id="alertaFixas"></div>
   <div class="card">
-    <h3 style="font-size:15px;margin-bottom:8px;">🎙️ Assistente por Voz / Texto</h3>
-    <div style="display:flex;gap:8px;"><input id="inpVoz" placeholder="Ex: Gastei 85 mercado pix" style="margin-top:0;flex:1;" /><button class="btn btn-roxo" style="width:auto;padding:0 16px;" onclick="processarComando()">OK</button></div>
-    <button class="btn btn-out" id="btnMic" style="margin-top:8px;" onclick="ouvirVoz()">🎤 Falar Lançamento</button>
+    <h3>🎙️ Assistente por Voz / Texto</h3>
+    <div style="display:flex;gap:8px;"><input id="inpVoz" placeholder="Ex: Gastei 30 no mercado" style="margin-top:0;flex:1;" /><button class="btn btn-roxo" style="width:auto;padding:0 20px;" onclick="lancarVoz()">OK</button></div>
+    <button class="btn btn-sec" id="btnMic" style="margin-top:10px;" onclick="ativarMic()">🎤 Falar Lançamento</button>
   </div>
-  <div class="card"><h3 style="font-size:15px;margin-bottom:8px;">📊 Despesas por Categoria</h3><div id="grafCat"></div></div>
+  <div class="card"><h3>📊 Despesas por Categoria</h3><div id="boxGrafico"></div></div>
 </div>
 
-<div id="tab-trans" class="tab"><div class="card"><h3 style="margin-bottom:8px;">📋 Lançamentos do Mês</h3><div id="listaTrans"></div></div></div>
+<div id="tab-trans" class="tab"><div class="card"><h3>📋 Lançamentos do Mês</h3><div id="boxTrans"></div></div></div>
 
 <div id="tab-contas" class="tab">
   <div class="card">
-    <h3 style="margin-bottom:8px;">🔔 Nova Conta Fixa Mensal</h3>
-    <input id="cfNome" placeholder="Ex: Energia, Internet, Escola" />
+    <h3>🔔 Nova Conta Fixa Mensal</h3>
+    <input id="cfNome" placeholder="Nome (Ex: Energia, Internet)" />
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><input id="cfVal" type="number" step="0.01" placeholder="Valor (R$)" /><input id="cfDia" type="number" min="1" max="31" placeholder="Dia venc. (1-31)" /></div>
-    <button class="btn btn-roxo" style="margin-top:10px;" onclick="addContaFixa()">Salvar Conta Recorrente</button>
+    <button class="btn btn-roxo" style="margin-top:12px;" onclick="salvarFixa()">Salvar Conta Recorrente</button>
   </div>
-  <div class="card"><h3 style="margin-bottom:8px;">📅 Contas a Pagar do Mês</h3><div id="listaFixas"></div></div>
+  <div class="card"><h3>📅 Contas a Pagar do Mês</h3><div id="boxFixas"></div></div>
 </div>
 
 <div id="tab-mais" class="tab">
   <div class="card">
-    <h3 style="margin-bottom:8px;">💳 Cartões de Crédito</h3>
-    <div style="display:flex;gap:6px;"><input id="ccNome" placeholder="Nome (Ex: Nubank)" style="margin-top:0;" /><input id="ccLim" type="number" placeholder="Limite" style="margin-top:0;width:110px;" /><button class="btn btn-roxo" style="width:auto;padding:0 14px;" onclick="addCartao()">+</button></div>
-    <div id="listaCartoes" style="margin-top:8px;"></div>
+    <h3>💳 Cartões de Crédito</h3>
+    <div style="display:flex;gap:8px;"><input id="ccNome" placeholder="Nome (Ex: Nubank)" style="margin-top:0;" /><input id="ccLim" type="number" placeholder="Limite" style="margin-top:0;width:115px;" /><button class="btn btn-roxo" style="width:auto;padding:0 18px;" onclick="salvarCartao()">+</button></div>
+    <div id="boxCartoes" style="margin-top:10px;"></div>
   </div>
-  <div class="card"><h3 style="margin-bottom:8px;">📤 Relatórios e Exportação</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><button class="btn btn-roxo" onclick="expExcel()">Excel (.csv)</button><button class="btn btn-out" onclick="window.print()">Imprimir / PDF</button></div></div>
+  <div class="card"><h3>📤 Relatórios</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><button class="btn btn-roxo" onclick="baixarExcel()">Excel (.csv)</button><button class="btn btn-sec" onclick="window.print()">Imprimir / PDF</button></div></div>
 </div>
-<div id="modalAdd" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:90;align-items:flex-end;">
-  <div style="background:var(--card);width:100%;border-radius:24px 24px 0 0;padding:20px;">
-    <div style="display:flex;justify-content:space-between;margin-bottom:10px;"><strong>Novo Lançamento</strong><button onclick="fecharModal()" style="background:none;border:none;color:var(--mut);font-size:18px;">✕</button></div>
+
+<div id="modalAdd" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:90;align-items:flex-end;">
+  <div style="background:#1c1b22;width:100%;border-radius:26px 26px 0 0;padding:22px;">
+    <div style="display:flex;justify-content:space-between;margin-bottom:10px;"><strong style="font-size:18px;">Novo Lançamento</strong><button onclick="fecharModal()" style="background:none;border:none;color:#a1a0ab;font-size:22px;">✕</button></div>
     <select id="mTipo"><option value="desp">Despesa (-)</option><option value="rec">Receita (+)</option></select>
     <input id="mDesc" placeholder="Descrição (Ex: Mercado)" />
     <input id="mVal" type="number" step="0.01" placeholder="Valor (R$)" />
-    <select id="mCat"><option>Alimentação</option><option>Transporte</option><option>Contas Fixas</option><option>Lazer</option><option>Saúde</option><option>Salário / Comissão</option><option>Outros</option></select>
+    <select id="mCat"><option>Alimentação</option><option>Saúde</option><option>Transporte</option><option>Contas Fixas</option><option>Lazer</option><option>Salário / Comissão</option><option>Outros</option></select>
     <select id="mPag"><option>Pix / Débito</option><option>Dinheiro</option><option>Cartão de Crédito</option></select>
-    <button class="btn btn-roxo" style="margin-top:12px;" onclick="salvarManual()">Salvar na Nuvem</button>
+    <button class="btn btn-roxo" style="margin-top:14px;" onclick="salvarForm()">Salvar na Nuvem</button>
   </div>
 </div>
 
 <nav>
-  <button class="active" onclick="irAba('home',this)">🏠<span>Principal</span></button>
-  <button onclick="irAba('trans',this)">📋<span>Transações</span></button>
-  <button class="fab-center" onclick="abrirModal()">+</button>
-  <button onclick="irAba('contas',this)">🔔<span>Contas</span></button>
-  <button onclick="irAba('mais',this)">•••<span>Mais</span></button>
+  <button class="active" onclick="abrirAba('home',this)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Principal</span></button>
+  <button onclick="abrirAba('trans',this)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg><span>Transações</span></button>
+  <button class="fab" onclick="abrirModal()">+</button>
+  <button onclick="abrirAba('contas',this)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>Contas</span></button>
+  <button onclick="abrirAba('mais',this)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg><span>Mais</span></button>
 </nav>
-
 <script>
 firebase.initializeApp({
   apiKey: "AIzaSyD5vqPtmsdtgA-Tgmsz7XKY3KMt-RPZoa8",
-  authDomain: "https://firebaseapp.com",
-  databaseURL: "https://firebaseio.com",
+  authDomain: "controle-financeiro-fami-c394f" + ".firebaseapp.com",
+  databaseURL: "https://" + "controle-financeiro-fami-c394f" + "-default-rtdb" + ".firebaseio.com",
   projectId: "controle-financeiro-fami-c394f",
   storageBucket: "controle-financeiro-fami-c394f.firebasestorage.app",
   messagingSenderId: "13829337537",
@@ -109,13 +112,12 @@ firebase.initializeApp({
 });
 const refDB = firebase.database().ref('familia_financas');
 let dados = { trans: {}, fixas: {}, cartoes: {} }, mesAtual = new Date().toISOString().slice(0, 7), ocultar = false;
-let pessoa = localStorage.getItem('fin_pessoa') || prompt('Quem está usando este celular? (Ex: Ademir)') || 'Celular 1';
-localStorage.setItem('fin_pessoa', pessoa);
-document.getElementById('quemBadge').innerText = '👤 ' + pessoa;
+let pessoa = localStorage.getItem('fin_pessoa') || 'Celular 1';
+document.getElementById('quemTag').innerText = '👤 ' + pessoa;
 refDB.on('value', s => { dados = s.val() || { trans: {}, fixas: {}, cartoes: {} }; render(); });
 
-const fmt = v => ocultar ? '••••' : 'R$ ' + Number(v || 0).toFixed(2).replace('.', ',');
-function irAba(id, b) {
+const fmt = v => ocultar ? '••••••' : 'R$ ' + Number(v || 0).toFixed(2).replace('.', ',');
+function abrirAba(id, b) {
   document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
   document.querySelectorAll('nav button').forEach(x => x.classList.remove('active'));
   document.getElementById('tab-' + id).classList.add('active');
@@ -126,52 +128,54 @@ function mudarMes(d) {
   if (m < 1) { m = 12; y--; } if (m > 12) { m = 1; y++; }
   mesAtual = y + '-' + String(m).padStart(2, '0'); render();
 }
-function toggleOlho() { ocultar = !ocultar; render(); }
-function trocarPessoa() { let n = prompt('Seu nome:', pessoa); if (n) { pessoa = n; localStorage.setItem('fin_pessoa', n); document.getElementById('quemBadge').innerText = '👤 ' + n; } }
+function toggleOlho() { ocultar = !ocultar; document.getElementById('btnOlho').innerText = ocultar ? '🙈' : '👁️'; render(); }
+function mudarPessoa() { let n = prompt('Nome deste celular:', pessoa); if (n) { pessoa = n; localStorage.setItem('fin_pessoa', n); document.getElementById('quemTag').innerText = '👤 ' + n; } }
 function abrirModal() { document.getElementById('modalAdd').style.display = 'flex'; }
 function fecharModal() { document.getElementById('modalAdd').style.display = 'none'; }
-function salvarManual() {
+function salvarForm() {
   let v = parseFloat(document.getElementById('mVal').value); if (!v) return alert('Informe o valor');
   refDB.child('trans/' + Date.now()).set({ tipo: document.getElementById('mTipo').value, desc: document.getElementById('mDesc').value || 'Lançamento', val: v, cat: document.getElementById('mCat').value, pag: document.getElementById('mPag').value, mes: mesAtual, data: new Date().toISOString().slice(0, 10), quem: pessoa });
   document.getElementById('mDesc').value = ''; document.getElementById('mVal').value = ''; fecharModal();
 }
-function processarComando() {
-  let txt = document.getElementById('inpVoz').value.trim(); if (!txt) return;
-  let m = txt.match(/(\d+[.,]?\d*)/); if (!m) return alert('Fale ou digite o valor');
-  let val = parseFloat(m[1].replace(',', '.')), rec = /recebi|ganhei|salario|comissao/i.test(txt);
-  let cat = /mercado|lanche|restaurante|padaria/i.test(txt) ? 'Alimentação' : (/gasolina|combustivel|uber/i.test(txt) ? 'Transporte' : (/luz|agua|internet|aluguel/i.test(txt) ? 'Contas Fixas' : (rec ? 'Salário / Comissão' : 'Outros')));
-  let pag = /credito|cartao/i.test(txt) ? 'Cartão de Crédito' : 'Pix / Débito';
-  refDB.child('trans/' + Date.now()).set({ tipo: rec ? 'rec' : 'desp', desc: txt, val: val, cat: cat, pag: pag, mes: mesAtual, data: new Date().toISOString().slice(0, 10), quem: pessoa });
-  document.getElementById('inpVoz').value = '';
+function lancarVoz() {
+  let inp = document.getElementById('inpVoz'), txt = (inp.value || '').trim(); if (!txt) return;
+  let m = txt.replace(/(\d+)\.(\d{3})/g, '$1$2').match(/(\d+[.,]?\d*)/); if (!m) return alert('Não entendi o valor. Ex: Mercado 30');
+  let val = parseFloat(m[1].replace(',', '.')), rec = /receb|ganh|salari|comiss|deposit/i.test(txt);
+  let cat = /mercad|super|feira|acoug|padar|lanch|restaur|pizz|ifood|comida|cafe/i.test(txt) ? 'Alimentação' : (/farmac|drog|remed|medic|dentist|hospit|exam|saud/i.test(txt) ? 'Saúde' : (/gasol|combust|etanol|diesel|posto|uber|estacion|pedag|oficin/i.test(txt) ? 'Transporte' : (/luz|energi|copel|agua|sanepar|internet|alug|condom|telefon|fatur|boleto/i.test(txt) ? 'Contas Fixas' : (/lazer|cinem|viag|passei|roup|calcad|present/i.test(txt) ? 'Lazer' : (rec ? 'Salário / Comissão' : 'Outros')))));
+  let pag = /credit|cart|parcel/i.test(txt) ? 'Cartão de Crédito' : (/dinheir|especie/i.test(txt) ? 'Dinheiro' : 'Pix / Débito');
+  refDB.child('trans/' + Date.now()).set({ tipo: rec ? 'rec' : 'desp', desc: txt.charAt(0).toUpperCase() + txt.slice(1) + ' (' + cat + ')', val: val, cat: cat, pag: pag, mes: mesAtual, data: new Date().toISOString().slice(0, 10), quem: pessoa });
+  inp.value = '';
 }
-function ouvirVoz() {
-  let SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) return alert('Use o microfone do teclado');
-  let r = new SR(); r.lang = 'pt-BR'; document.getElementById('btnMic').innerText = '🎙️ Ouvindo...';
-  r.onresult = e => { document.getElementById('inpVoz').value = e.results[0][0].transcript; processarComando(); };
-  r.onend = () => { document.getElementById('btnMic').innerText = '🎤 Falar Lançamento'; }; r.start();
+function ativarMic() {
+  let SR = window.SpeechRecognition || window.webkitSpeechRecognition, btn = document.getElementById('btnMic'), inp = document.getElementById('inpVoz');
+  if (!SR) { inp.focus(); return; }
+  let r = new SR(); r.lang = 'pt-BR'; r.interimResults = true; btn.innerText = '🎙️ Ouvindo...';
+  r.onresult = e => { inp.value = Array.from(e.results).map(x => x[0].transcript).join(' '); };
+  r.onend = () => { btn.innerText = '🎤 Falar Lançamento'; if (inp.value.trim()) lancarVoz(); };
+  r.start();
 }
-function addContaFixa() {
+function salvarFixa() {
   let nome = document.getElementById('cfNome').value.trim(), val = parseFloat(document.getElementById('cfVal').value), dia = parseInt(document.getElementById('cfDia').value) || 10;
   if (!nome || !val) return alert('Preencha nome e valor');
   refDB.child('fixas/' + Date.now()).set({ nome: nome, val: val, dia: dia, pagos: {} });
   document.getElementById('cfNome').value = ''; document.getElementById('cfVal').value = '';
 }
 function pagarFixa(id) {
-  let f = dados.fixas[id], vNovo = prompt('Confirmar valor pago neste mês (R$):', f.val);
-  if (vNovo === null) return; let vFinal = parseFloat(vNovo.replace(',', '.')) || f.val;
-  refDB.child('fixas/' + id + '/pagos/' + mesAtual).set(vFinal);
-  refDB.child('trans/' + Date.now()).set({ tipo: 'desp', desc: 'Conta: ' + f.nome, val: vFinal, cat: 'Contas Fixas', pag: 'Pix / Débito', mes: mesAtual, data: new Date().toISOString().slice(0, 10), quem: pessoa });
+  let f = dados.fixas[id], vn = prompt('Confirmar valor pago neste mês (R$):', f.val); if (vn === null) return;
+  let vf = parseFloat(vn.replace(',', '.')) || f.val;
+  refDB.child('fixas/' + id + '/pagos/' + mesAtual).set(vf);
+  refDB.child('trans/' + Date.now()).set({ tipo: 'desp', desc: 'Conta: ' + f.nome, val: vf, cat: 'Contas Fixas', pag: 'Pix / Débito', mes: mesAtual, data: new Date().toISOString().slice(0, 10), quem: pessoa });
 }
 function menuFixa(id) {
-  let f = dados.fixas[id], op = prompt('1 = Editar valor/dia\n2 = Excluir conta fixa');
-  if (op === '1') { let nv = prompt('Novo valor padrão:', f.val), nd = prompt('Novo dia vencimento:', f.dia); if (nv) refDB.child('fixas/' + id).update({ val: parseFloat(nv.replace(',', '.')), dia: parseInt(nd) || f.dia }); }
+  let f = dados.fixas[id], op = prompt('1 = Editar valor/dia\n2 = Excluir conta');
+  if (op === '1') { let nv = prompt('Novo valor:', f.val), nd = prompt('Novo dia:', f.dia); if (nv) refDB.child('fixas/' + id).update({ val: parseFloat(nv.replace(',', '.')), dia: parseInt(nd) || f.dia }); }
   if (op === '2' && confirm('Excluir ' + f.nome + '?')) refDB.child('fixas/' + id).remove();
 }
-function addCartao() {
+function salvarCartao() {
   let n = document.getElementById('ccNome').value.trim(), l = parseFloat(document.getElementById('ccLim').value) || 0;
   if (n) { refDB.child('cartoes/' + Date.now()).set({ nome: n, lim: l }); document.getElementById('ccNome').value = ''; document.getElementById('ccLim').value = ''; }
 }
-function expExcel() {
+function baixarExcel() {
   let csv = '\uFEFFData;Descricao;Categoria;Pagamento;Tipo;Valor;Quem\n' + Object.values(dados.trans || {}).filter(t => t.mes === mesAtual).map(t => [t.data, t.desc, t.cat, t.pag, t.tipo, String(t.val).replace('.', ','), t.quem].join(';')).join('\n');
   let a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'financeiro-' + mesAtual + '.csv'; a.click();
 }
@@ -182,78 +186,17 @@ function render() {
   let rec = ts.filter(([, t]) => t.tipo === 'rec').reduce((s, [, t]) => s + Number(t.val), 0);
   let desp = ts.filter(([, t]) => t.tipo === 'desp').reduce((s, [, t]) => s + Number(t.val), 0);
   document.getElementById('valSaldo').innerText = fmt(rec - desp); document.getElementById('valRec').innerText = fmt(rec); document.getElementById('valDesp').innerText = fmt(desp);
-  document.getElementById('listaTrans').innerHTML = ts.reverse().map(([id, t]) => '<div class="item"><div><b>' + t.desc + '</b><div style="font-size:11px;color:var(--mut);">' + t.cat + ' • ' + t.pag + ' • ' + t.quem + '</div></div><div style="display:flex;align-items:center;gap:8px;"><span style="font-weight:800;color:' + (t.tipo === 'rec' ? 'var(--verde)' : 'var(--verm)') + ';">' + (t.tipo === 'rec' ? '+' : '-') + fmt(t.val) + '</span><button onclick="refDB.child(\'trans/' + id + '\').remove()" style="background:none;border:none;color:var(--mut);">✕</button></div></div>').join('') || '<p style="color:var(--mut);font-size:13px;">Nenhum lançamento neste mês.</p>';
+  document.getElementById('boxTrans').innerHTML = ts.reverse().map(([id, t]) => '<div class="linha"><div><b>' + t.desc + '</b><div style="font-size:13px;color:#a1a0ab;">' + t.cat + ' • ' + t.pag + ' • ' + t.quem + '</div></div><div style="display:flex;align-items:center;gap:10px;"><span style="font-weight:800;font-size:16px;color:' + (t.tipo === 'rec' ? '#4caf50' : '#ef5350') + ';">' + (t.tipo === 'rec' ? '+' : '-') + fmt(t.val) + '</span><button onclick="refDB.child(\'trans/' + id + '\').remove()" style="background:none;border:none;color:#a1a0ab;font-size:18px;">✕</button></div></div>').join('') || '<p style="color:#a1a0ab;">Nenhum lançamento neste mês.</p>';
   let cats = {}; ts.filter(([, t]) => t.tipo === 'desp').forEach(([, t]) => { cats[t.cat] = (cats[t.cat] || 0) + Number(t.val); });
-  document.getElementById('grafCat').innerHTML = Object.entries(cats).map(([c, v]) => '<div style="margin-bottom:8px;"><div style="display:flex;justify-content:space-between;font-size:13px;"><span>' + c + '</span><b>' + fmt(v) + '</b></div><div style="background:#282630;height:8px;border-radius:99px;margin-top:4px;"><div style="background:var(--roxo);height:8px;border-radius:99px;width:' + (desp ? Math.round(v / desp * 100) : 0) + '%;"></div></div></div>').join('') || '<p style="color:var(--mut);font-size:13px;">Sem despesas no mês.</p>';
+  document.getElementById('boxGrafico').innerHTML = Object.entries(cats).map(([c, v]) => '<div style="margin-bottom:10px;"><div style="display:flex;justify-content:space-between;font-size:15px;"><span>' + c + '</span><b>' + fmt(v) + '</b></div><div style="background:#282630;height:10px;border-radius:99px;margin-top:5px;"><div style="background:#8a56ac;height:10px;border-radius:99px;width:' + (desp ? Math.round(v / desp * 100) : 0) + '%;"></div></div></div>').join('') || '<p style="color:#a1a0ab;">Sem despesas no mês.</p>';
   let hoje = new Date().getDate(), pend = [];
-  document.getElementById('listaFixas').innerHTML = Object.entries(dados.fixas || {}).map(([id, f]) => {
+  document.getElementById('boxFixas').innerHTML = Object.entries(dados.fixas || {}).map(([id, f]) => {
     let pg = f.pagos && f.pagos[mesAtual] !== undefined; if (!pg && f.dia <= hoje + 3) pend.push(f.nome + ' (dia ' + f.dia + ')');
-    return '<div class="item"><div style="display:flex;align-items:center;gap:10px;"><input type="checkbox" ' + (pg ? 'checked disabled' : 'onclick="pagarFixa(\'' + id + '\')"') + ' style="width:20px;height:20px;margin:0;" /><div><b>' + f.nome + '</b><div style="font-size:12px;color:' + (pg ? 'var(--verde)' : (f.dia < hoje ? 'var(--verm)' : 'var(--mut)')) + ';">Vence dia ' + f.dia + ' • ' + (pg ? 'Pago: ' + fmt(f.pagos[mesAtual]) : fmt(f.val)) + '</div></div></div><button onclick="menuFixa(\'' + id + '\')" style="background:none;border:none;color:var(--txt);font-size:20px;padding:4px 8px;">⋮</button></div>';
-  }).join('') || '<p style="color:var(--mut);font-size:13px;">Nenhuma conta fixa cadastrada.</p>';
-  document.getElementById('boxAlertasHome').innerHTML = pend.length ? '<div class="card" style="border-color:#f59e0b;background:#292118;"><b style="color:#fbbf24;">🔔 Contas próximas / vencidas:</b><div style="font-size:13px;margin-top:4px;">' + pend.join(' • ') + '</div></div>' : '';
-  document.getElementById('listaCartoes').innerHTML = Object.entries(dados.cartoes || {}).map(([id, c]) => '<div class="item"><div><b>' + c.nome + '</b><div style="font-size:12px;color:var(--mut);">Limite: ' + fmt(c.lim) + '</div></div><button onclick="refDB.child(\'cartoes/' + id + '\').remove()" style="background:none;border:none;color:var(--mut);">✕</button></div>').join('');
+    return '<div class="linha"><div style="display:flex;align-items:center;gap:12px;"><input type="checkbox" ' + (pg ? 'checked disabled' : 'onclick="pagarFixa(\'' + id + '\')"') + ' style="width:24px;height:24px;margin:0;" /><div><b style="font-size:16px;">' + f.nome + '</b><div style="font-size:14px;color:' + (pg ? '#4caf50' : (f.dia < hoje ? '#ef5350' : '#a1a0ab')) + ';">Vence dia ' + f.dia + ' • ' + (pg ? 'Pago: ' + fmt(f.pagos[mesAtual]) : fmt(f.val)) + '</div></div></div><button onclick="menuFixa(\'' + id + '\')" style="background:none;border:none;color:#fff;font-size:24px;padding:4px 10px;">⋮</button></div>';
+  }).join('') || '<p style="color:#a1a0ab;">Nenhuma conta fixa cadastrada.</p>';
+  document.getElementById('alertaFixas').innerHTML = pend.length ? '<div class="card" style="border-color:#f59e0b;background:#292118;"><b style="color:#fbbf24;">🔔 Contas próximas / vencidas:</b><div style="font-size:14px;margin-top:4px;">' + pend.join(' • ') + '</div></div>' : '';
+  document.getElementById('boxCartoes').innerHTML = Object.entries(dados.cartoes || {}).map(([id, c]) => '<div class="linha"><div><b>' + c.nome + '</b><div style="font-size:13px;color:#a1a0ab;">Limite: ' + fmt(c.lim) + '</div></div><button onclick="refDB.child(\'cartoes/' + id + '\').remove()" style="background:none;border:none;color:#a1a0ab;">✕</button></div>').join('');
 }
- firebase.app().delete().then(function() {
-  firebase.initializeApp({
-    apiKey: "AIzaSyD5vqPtmsdtgA-Tgmsz7XKY3KMt-RPZoa8",
-    authDomain: "controle-financeiro-fami-c394f" + ".firebaseapp.com",
-    databaseURL: "https://" + "controle-financeiro-fami-c394f" + "-default-rtdb" + ".firebaseio.com",
-    projectId: "controle-financeiro-fami-c394f",
-    storageBucket: "controle-financeiro-fami-c394f.firebasestorage.app",
-    messagingSenderId: "13829337537",
-    appId: "1:13829337537:web:db5b482b6210b9779bbf40"
-  });
-  var nRef = firebase.database().ref('familia_financas');
-  refDB.set = nRef.set.bind(nRef);
-  refDB.child = nRef.child.bind(nRef);
-  nRef.on('value', function(s) { dados = s.val() || { trans: {}, fixas: {}, cartoes: {} }; render(); });
-});
- 
-</script>
-<script>
-(function() {
-  var st = document.createElement('style');
-  st.innerHTML = 'html,body{background:#131217!important;color:#ffffff!important;font-size:16px!important}.topo-mobills,.topo-mobills *{color:#ffffff!important}.topo-mobills{background:#232129!important;border-radius:0 0 32px 32px!important;padding:20px 18px 28px!important}.saldo-lbl{color:#b0aeb8!important;font-size:15px!important}.saldo-val{font-size:38px!important;font-weight:800!important;color:#ffffff!important}.mes-row{font-size:20px!important}.circ{width:48px!important;height:48px!important;font-size:22px!important}#valRec{color:#4caf50!important;font-size:18px!important}#valDesp{color:#ef5350!important;font-size:18px!important}.card{background:#1c1b22!important;color:#ffffff!important;border:1px solid #2e2c38!important;border-radius:20px!important;padding:18px!important;margin:14px!important}.card h3{font-size:18px!important}input,select{background:#26242e!important;color:#ffffff!important;border:1px solid #3c3a47!important;font-size:16px!important;padding:14px!important}nav{background:#1c1b22!important;height:74px!important}nav button{font-size:13px!important;color:#a1a0ab!important}nav button.active{color:#b388eb!important}.fab-center{width:62px!important;height:62px!important;min-width:62px!important;border-radius:50%!important;background:#8a56ac!important;font-size:32px!important;margin-top:-28px!important}';
-  document.head.appendChild(st);
-  window.processarComando = function() {
-    var inp = document.getElementById('inpVoz'), txt = (inp.value || '').trim();
-    if (!txt) return;
-    var m = txt.replace(/(\d+)\.(\d{3})/g, '$1$2').match(/(\d+[.,]?\d*)/);
-    if (!m) return alert('Não entendi o valor. Diga ex: Mercado 85 reais');
-    var val = parseFloat(m[1].replace(',', '.'));
-    var rec = /receb|ganh|salari|comiss|pix entr|deposit/i.test(txt);
-    var cat = /mercad|super|feira|acoug|padar|lanch|restaur|pizz|ifood|comida|cafe/i.test(txt) ? 'Alimentação' :
-              (/farmac|drog|remed|medic|dentist|hospit|exam|saud/i.test(txt) ? 'Saúde' :
-              (/gasol|combust|etanol|diesel|posto|uber|estacion|pedag|oficin/i.test(txt) ? 'Transporte' :
-              (/luz|energi|copel|agua|sanepar|internet|alug|condom|telefon|fatur|boleto/i.test(txt) ? 'Contas Fixas' :
-              (/lazer|cinem|viag|passei|roup|calcad|present/i.test(txt) ? 'Lazer' : (rec ? 'Salário / Comissão' : 'Outros')))));
-    var pag = /credit|cart|parcel/i.test(txt) ? 'Cartão de Crédito' : (/dinheir|especie/i.test(txt) ? 'Dinheiro' : 'Pix / Débito');
-    var descLimpa = txt.charAt(0).toUpperCase() + txt.slice(1) + ' (' + cat + ')';
-    refDB.child('trans/' + Date.now()).set({ tipo: rec ? 'rec' : 'desp', desc: descLimpa, val: val, cat: cat, pag: pag, mes: mesAtual, data: new Date().toISOString().slice(0, 10), quem: pessoa });
-    inp.value = '';
-  };
-
-  window.ouvirVoz = function() {
-    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    var btn = document.getElementById('btnMic'), inp = document.getElementById('inpVoz');
-    if (!SR) { inp.focus(); alert('Toque no microfone do seu teclado para falar!'); return; }
-    try {
-      var r = new SR(); r.lang = 'pt-BR'; r.interimResults = true; r.maxAlternatives = 1;
-      btn.innerText = '🎙️ Ouvindo... Fale agora!'; btn.style.background = '#7c3aed';
-      var finalTxt = '';
-      r.onresult = function(e) {
-        finalTxt = Array.prototype.slice.call(e.results).map(function(x) { return x[0].transcript; }).join(' ');
-        inp.value = finalTxt;
-      };
-      r.onerror = function() { btn.innerText = '🎤 Falar Lançamento'; btn.style.background = ''; inp.focus(); };
-      r.onend = function() {
-        btn.innerText = '🎤 Falar Lançamento'; btn.style.background = '';
-        if (inp.value.trim()) processarComando();
-      };
-      r.start();
-    } catch (err) { inp.focus(); }
-  };
-})();
 </script>
 </body>
 </html>
