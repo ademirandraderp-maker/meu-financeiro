@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.ademirandraderp_maker.financas",
+        "sha256_cert_fingerprints": ["9E:5E:F2:B3:15:9A:61:A7:A4:93:87:3F:F9:17:0C:2E:BD:37:B3:9D:A2:91:E9:A1:D8:33:FA:06:14:FF:00:60"]
+      }
+    }]
