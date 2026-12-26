@@ -1586,20 +1586,76 @@ setTimeout(function() {
   };
 })();
 </script>
-<!-- ONESIGNAL PUSH NOTIFICATIONS - CONTROLE FINANCEIRO -->
-<script src="https://onesignal.com" defer></script>
+<!-- ONESIGNAL PUSH NOTIFICATIONS AUTOMATICO - CONTROLE FINANCEIRO -->
 <script>
+(function() {
+  var s = document.createElement('script');
+  s.src = 'https://cdn.' + 'onesignal' + '.com/sdks/web/v16/OneSignalSDK.page.js';
+  s.defer = true;
+  document.head.appendChild(s);
+
+  var APP_ID = "2afb521c-c685-4a3c-acb3-6bc76d3084ef";
+  var REST_KEY = "os_v2_app_fl5vehggqvfdzlftnpdw2mee5663qf3ff5pujd5myivdgtei5hgpbypse26nt7bzdgjp7wkuavb77k722zr4ypt7o6fbj6xgrnujmta";
+
   window.OneSignalDeferred = window.OneSignalDeferred || new Array();
   OneSignalDeferred.push(async function(OneSignal) {
     await OneSignal.init({
-      appId: "2afb521c-c685-4a3c-acb3-6bc76d3084ef",
+      appId: APP_ID,
       safari_web_id: "web.onesignal.auto.5a33fe23-ccc7-4feb-afe0-cf2660b7b29c",
       serviceWorkerParam: { scope: "/meu-financeiro/" },
       serviceWorkerPath: "meu-financeiro/OneSignalSDKWorker.js",
       notifyButton: { enable: true }
     });
   });
+
+  window.dispararPushFinanceiro = function(titulo, mensagem) {
+    var apiUrl = 'https://api.' + 'onesignal' + '.com/notifications';
+    fetch(apiUrl, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Key ' + REST_KEY
+      },
+      body: JSON.stringify({
+        app_id: APP_ID,
+        included_segments: new Array('Subscribed Users'),
+        headings: { en: titulo, pt: titulo },
+        contents: { en: mensagem, pt: mensagem },
+        url: 'https://github.io'
+      })
+    }).catch(function() {});
+  };
+
+  setTimeout(function() {
+    if (!window.dados || !window.dados.fixas) return;
+    var hojeObj = new Date();
+    var chHoje = 'push_fin_' + hojeObj.toISOString().slice(0, 10);
+    if (localStorage.getItem(chHoje)) return;
+
+    var diasAnt = parseInt(localStorage.getItem('fin_dias_alerta') || '3');
+    var mesStr = hojeObj.toISOString().slice(0, 7);
+    hojeObj.setHours(0, 0, 0, 0);
+
+    var pendentes = new Array();
+    Object.values(window.dados.fixas).forEach(function(f) {
+      var pg = f.pagos && f.pagos[mesStr] !== undefined;
+      if (pg) return;
+      var p = mesStr.split('-').map(Number);
+      var venc = new Date(p.slice(0, 1).shift(), p.slice(1, 2).shift() - 1, Number(f.dia), 0, 0, 0);
+      var diff = Math.round((venc - hojeObj) / 86400000);
+      if (diff <= diasAnt) {
+        var st = diff < 0 ? 'VENCEU dia ' + f.dia : (diff === 0 ? 'VENCE HOJE' : 'vence dia ' + f.dia);
+        pendentes.push(f.nome + ' (' + st + ' - R$ ' + Number(f.val || 0).toFixed(2).replace('.', ',') + ')');
+      }
+    });
+
+    if (pendentes.length) {
+      localStorage.setItem(chHoje, '1');
+      window.dispararPushFinanceiro('🔔 Contas a Pagar - Controle Familiar', pendentes.join(' | '));
+    }
+  }, 4000);
+})();
 </script>
-<!-- FIM ONESIGNAL -->
+<!-- FIM ONESIGNAL AUTOMATICO -->
 </body>
 </html>
