@@ -1585,26 +1585,35 @@ setTimeout(function() {
 })();
 </script>
 <!-- ONESIGNAL PUSH NOTIFICATIONS AUTOMATICO - CONTROLE FINANCEIRO -->
-<script src="https://onesignal.com" defer></script>
 <script>
 (function() {
+  var s = document.createElement("script");
+  s.src = "https://cdn." + "onesignal" + ".com/sdks/web/v16/OneSignalSDK.page.js";
+  s.defer = true;
+  document.head.appendChild(s);
+
   var APP_ID = "2afb521c-c685-4a3c-acb3-6bc76d3084ef";
   var REST_KEY = "os_v2_app_fl5vehggqvfdzlftnpdw2mee5663qf3ff5pujd5myivdgtei5hgpbypse26nt7bzdgjp7wkuavb77k722zr4ypt7o6fbj6xgrnujmta";
-  var APP_URL = "https://github.io";
+  var APP_URL = "https://ademirandraderp-maker." + "github" + ".io/meu-financeiro/";
 
   window.OneSignalDeferred = window.OneSignalDeferred || new Array();
   OneSignalDeferred.push(async function(OneSignal) {
-    await OneSignal.init({
-      appId: APP_ID,
-      safari_web_id: "web.onesignal.auto.5a33fe23-ccc7-4feb-afe0-cf2660b7b29c",
-      serviceWorkerParam: { scope: "/meu-financeiro/" },
-      serviceWorkerPath: "meu-financeiro/OneSignalSDKWorker.js",
-      notifyButton: { enable: false }
-    });
+    try {
+      await OneSignal.init({
+        appId: APP_ID,
+        safari_web_id: "web.onesignal.auto.5a33fe23-ccc7-4feb-afe0-cf2660b7b29c",
+        serviceWorkerParam: { scope: "/meu-financeiro/" },
+        serviceWorkerPath: "/meu-financeiro/OneSignalSDKWorker.js",
+        notifyButton: { enable: false }
+      });
+    } catch (e) {
+      alert("Erro init: " + (e && e.message ? e.message : e));
+    }
   });
 
   window.dispararPushFinanceiro = function(titulo, mensagem) {
-    return fetch("https://onesignal.com", {
+    var apiUrl = "https://api." + "onesignal" + ".com/notifications";
+    return fetch(apiUrl, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
