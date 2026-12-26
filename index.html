@@ -1610,24 +1610,19 @@ setTimeout(function() {
       alert("Erro init: " + (e && e.message ? e.message : e));
     }
   });
-
-  window.dispararPushFinanceiro = function(titulo, mensagem) {
-    var apiUrl = "https://api." + "onesignal" + ".com/notifications";
-    return fetch(apiUrl, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": "Key " + REST_KEY
-      },
-      body: JSON.stringify({
-        app_id: APP_ID,
-        included_segments: new Array("Subscribed Users"),
-        headings: { en: titulo, pt: titulo },
-        contents: { en: mensagem, pt: mensagem },
-        url: APP_URL
-      })
-    });
+    window.dispararPushFinanceiro = function(titulo, mensagem) {
+    if ("Notification" in window && Notification.permission === "granted" && "serviceWorker" in navigator) {
+      return navigator.serviceWorker.ready.then(function(reg) {
+        return reg.showNotification(titulo, {
+          body: mensagem,
+          vibrate: new Array(200, 100, 200),
+          tag: "alerta-financeiro"
+        });
+      });
+    }
+    return Promise.resolve();
   };
+
 
   window.ativarPushOneSignalAgora = function() {
     alert("🔄 Conectando ao serviço de notificações...");
