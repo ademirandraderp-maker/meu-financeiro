@@ -1587,10 +1587,13 @@ setTimeout(function() {
 <!-- ONESIGNAL PUSH NOTIFICATIONS AUTOMATICO - CONTROLE FINANCEIRO -->
 <script>
 (function() {
-  var s = document.createElement("script");
-  s.src = "https://cdn." + "onesignal" + ".com/sdks/web/v16/OneSignalSDK.page.js";
-  s.defer = true;
-  document.head.appendChild(s);
+    var isWebView = /wv|Android.*Version\/[0-9]/i.test(navigator.userAgent);
+  if (!isWebView) {
+    var s = document.createElement("script");
+    s.src = "https://cdn." + "onesignal" + ".com/sdks/web/v16/OneSignalSDK.page.js";
+    s.defer = true;
+    document.head.appendChild(s);
+  }
 
   var APP_ID = "2afb521c-c685-4a3c-acb3-6bc76d3084ef";
   var REST_KEY = "os_v2_app_fl5vehggqvfdzlftnpdw2mee5663qf3ff5pujd5myivdgtei5hgpbypse26nt7bzdgjp7wkuavb77k722zr4ypt7o6fbj6xgrnujmta";
