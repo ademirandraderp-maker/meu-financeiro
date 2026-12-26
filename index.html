@@ -1586,6 +1586,20 @@ setTimeout(function() {
   };
 })();
 </script>
-  
+<!-- ONESIGNAL PUSH NOTIFICATIONS - CONTROLE FINANCEIRO -->
+<script src="https://onesignal.com" defer></script>
+<script>
+  window.OneSignalDeferred = window.OneSignalDeferred || new Array();
+  OneSignalDeferred.push(async function(OneSignal) {
+    await OneSignal.init({
+      appId: "2afb521c-c685-4a3c-acb3-6bc76d3084ef",
+      safari_web_id: "web.onesignal.auto.5a33fe23-ccc7-4feb-afe0-cf2660b7b29c",
+      serviceWorkerParam: { scope: "/meu-financeiro/" },
+      serviceWorkerPath: "meu-financeiro/OneSignalSDKWorker.js",
+      notifyButton: { enable: true }
+    });
+  });
+</script>
+<!-- FIM ONESIGNAL -->
 </body>
 </html>
