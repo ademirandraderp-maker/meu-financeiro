@@ -1669,6 +1669,18 @@ setTimeout(function() {
       alert('Aguarde 3 segundos a página terminar de carregar e toque novamente.');
     }
   };
+  var tc = document.getElementById('tab-contas');
+  if (tc && !document.getElementById('cardAtivarPush')) {
+    var boxPush = document.createElement('div');
+    boxPush.id = 'cardAtivarPush';
+    boxPush.className = 'card';
+    boxPush.style.borderColor = '#8a56ac';
+    boxPush.innerHTML = '<button class="btn btn-roxo" onclick="ativarNotifDireto()">📲 Ativar e Testar Notificações Push</button>';
+    var primeiroCard = tc.querySelector('.card');
+    if (primeiroCard) tc.insertBefore(boxPush, primeiroCard);
+    else tc.appendChild(boxPush);
+  }
+  
   
 })();
 </script>
