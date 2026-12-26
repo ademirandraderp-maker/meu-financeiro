@@ -421,8 +421,6 @@ render();
   window.render();
 })();
 </script>
-  <script>
-(function() {
 <script translate="no">
 (function() {
   var diasAnt = parseInt(localStorage.getItem('fin_dias_alerta') || '3');
@@ -1587,15 +1585,12 @@ setTimeout(function() {
 })();
 </script>
 <!-- ONESIGNAL PUSH NOTIFICATIONS AUTOMATICO - CONTROLE FINANCEIRO -->
+<script src="https://onesignal.com" defer></script>
 <script>
 (function() {
-  var s = document.createElement('script');
-  s.src = 'https://cdn.' + 'onesignal' + '.com/sdks/web/v16/OneSignalSDK.page.js';
-  s.defer = true;
-  document.head.appendChild(s);
-
   var APP_ID = "2afb521c-c685-4a3c-acb3-6bc76d3084ef";
   var REST_KEY = "os_v2_app_fl5vehggqvfdzlftnpdw2mee5663qf3ff5pujd5myivdgtei5hgpbypse26nt7bzdgjp7wkuavb77k722zr4ypt7o6fbj6xgrnujmta";
+  var APP_URL = "https://github.io";
 
   window.OneSignalDeferred = window.OneSignalDeferred || new Array();
   OneSignalDeferred.push(async function(OneSignal) {
@@ -1604,35 +1599,67 @@ setTimeout(function() {
       safari_web_id: "web.onesignal.auto.5a33fe23-ccc7-4feb-afe0-cf2660b7b29c",
       serviceWorkerParam: { scope: "/meu-financeiro/" },
       serviceWorkerPath: "meu-financeiro/OneSignalSDKWorker.js",
-      notifyButton: { enable: true }
+      notifyButton: { enable: false }
     });
   });
 
   window.dispararPushFinanceiro = function(titulo, mensagem) {
-    var apiUrl = 'https://api.' + 'onesignal' + '.com/notifications';
-    fetch(apiUrl, {
-      method: 'POST',
+    return fetch("https://onesignal.com", {
+      method: "POST",
       headers: {
-        'Content-Type': 'application/json',
-        'Authorization': 'Key ' + REST_KEY
+        "Content-Type": "application/json",
+        "Authorization": "Key " + REST_KEY
       },
       body: JSON.stringify({
         app_id: APP_ID,
-        included_segments: new Array('Subscribed Users'),
+        included_segments: new Array("Subscribed Users"),
         headings: { en: titulo, pt: titulo },
         contents: { en: mensagem, pt: mensagem },
-        url: 'https://github.io'
+        url: APP_URL
       })
-    }).catch(function() {});
+    });
   };
+
+  window.ativarPushOneSignalAgora = function() {
+    alert("🔄 Conectando ao serviço de notificações...");
+    window.OneSignalDeferred = window.OneSignalDeferred || new Array();
+    window.OneSignalDeferred.push(async function(OneSignal) {
+      try {
+        var aceito = await OneSignal.Notifications.requestPermission();
+        if (aceito) {
+          await OneSignal.User.PushSubscription.optIn();
+          var subId = OneSignal.User.PushSubscription.id || "ativo";
+          localStorage.removeItem("push_fin_" + new Date().toISOString().slice(0, 10));
+          await window.dispararPushFinanceiro("🔔 Controle Familiar", "Notificações Push ativadas neste celular!");
+          alert("✅ Ativado com sucesso! ID: " + subId + "\nA notificação de teste foi enviada!");
+        } else {
+          alert("❌ Permissão bloqueada no navegador. Toque no ícone ao lado do link lá em cima -> Permissões -> Notificações -> Permitir.");
+        }
+      } catch (err) {
+        alert("⚠️ Erro técnico: " + (err && err.message ? err.message : String(err)));
+      }
+    });
+  };
+
+  var tc = document.getElementById("tab-contas");
+  if (tc && !document.getElementById("cardAtivarPush")) {
+    var boxPush = document.createElement("div");
+    boxPush.id = "cardAtivarPush";
+    boxPush.className = "card";
+    boxPush.style.borderColor = "#8a56ac";
+    boxPush.innerHTML = '<button type="button" class="btn btn-roxo" onclick="ativarPushOneSignalAgora()">📲 Ativar e Testar Notificações Push</button>';
+    var primeiroCard = tc.querySelector(".card");
+    if (primeiroCard) tc.insertBefore(boxPush, primeiroCard);
+    else tc.appendChild(boxPush);
+  }
 
   setTimeout(function() {
     if (!window.dados || !window.dados.fixas) return;
     var hojeObj = new Date();
-    var chHoje = 'push_fin_' + hojeObj.toISOString().slice(0, 10);
+    var chHoje = "push_fin_" + hojeObj.toISOString().slice(0, 10);
     if (localStorage.getItem(chHoje)) return;
 
-    var diasAnt = parseInt(localStorage.getItem('fin_dias_alerta') || '3');
+    var diasAnt = parseInt(localStorage.getItem("fin_dias_alerta") || "3");
     var mesStr = hojeObj.toISOString().slice(0, 7);
     hojeObj.setHours(0, 0, 0, 0);
 
@@ -1640,54 +1667,20 @@ setTimeout(function() {
     Object.values(window.dados.fixas).forEach(function(f) {
       var pg = f.pagos && f.pagos[mesStr] !== undefined;
       if (pg) return;
-      var p = mesStr.split('-').map(Number);
+      var p = mesStr.split("-").map(Number);
       var venc = new Date(p.slice(0, 1).shift(), p.slice(1, 2).shift() - 1, Number(f.dia), 0, 0, 0);
       var diff = Math.round((venc - hojeObj) / 86400000);
       if (diff <= diasAnt) {
-        var st = diff < 0 ? 'VENCEU dia ' + f.dia : (diff === 0 ? 'VENCE HOJE' : 'vence dia ' + f.dia);
-        pendentes.push(f.nome + ' (' + st + ' - R$ ' + Number(f.val || 0).toFixed(2).replace('.', ',') + ')');
+        var st = diff < 0 ? "VENCEU dia " + f.dia : (diff === 0 ? "VENCE HOJE" : "vence dia " + f.dia);
+        pendentes.push(f.nome + " (" + st + " - R$ " + Number(f.val || 0).toFixed(2).replace(".", ",") + ")");
       }
     });
 
     if (pendentes.length) {
-      localStorage.setItem(chHoje, '1');
-      window.dispararPushFinanceiro('🔔 Contas a Pagar - Controle Familiar', pendentes.join(' | '));
+      localStorage.setItem(chHoje, "1");
+      window.dispararPushFinanceiro("🔔 Contas a Pagar - Controle Familiar", pendentes.join(" | "));
     }
   }, 4000);
-   window.ativarPushOneSignalAgora = function() {
-    if (!window.OneSignal || !OneSignal.Notifications) {
-      return alert('⚠️ O OneSignal ainda está carregando ou o arquivo OneSignalSDKWorker.js não foi encontrado no GitHub. Verifique se subiu o arquivo na pasta meu-financeiro.');
-    }
-    OneSignal.Notifications.requestPermission().then(function(aceito) {
-      if (aceito) {
-        if (OneSignal.User && OneSignal.User.PushSubscription) {
-          OneSignal.User.PushSubscription.optIn();
-        }
-        localStorage.removeItem('push_fin_' + new Date().toISOString().slice(0, 10));
-        window.dispararPushFinanceiro('🔔 Controle Familiar', 'Notificações Push ativadas com sucesso!');
-        alert('✅ Permissão aceita! A notificação de teste foi enviada para o seu celular.');
-      } else {
-        alert('❌ Permissão negada. Toque no ícone ao lado do link lá em cima -> Permissões -> Notificações -> Permitir.');
-      }
-    }).catch(function(err) {
-      alert('Erro ao pedir permissão: ' + (err && err.message ? err.message : err));
-    });
-  };
-
-  var tc = document.getElementById('tab-contas');
-  if (tc && !document.getElementById('cardAtivarPush')) {
-    var boxPush = document.createElement('div');
-    boxPush.id = 'cardAtivarPush';
-    boxPush.className = 'card';
-    boxPush.style.borderColor = '#8a56ac';
-    boxPush.innerHTML = '<button class="btn btn-roxo" onclick="ativarPushOneSignalAgora()">📲 Ativar e Testar Notificações Push</button>';
-    var primeiroCard = tc.querySelector('.card');
-    if (primeiroCard) tc.insertBefore(boxPush, primeiroCard);
-    else tc.appendChild(boxPush);
-  }
- 
-  
-  
 })();
 </script>
 <!-- FIM ONESIGNAL AUTOMATICO -->
