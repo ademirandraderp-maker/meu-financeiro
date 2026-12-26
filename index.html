@@ -1406,5 +1406,186 @@ setTimeout(function() {
   }, 500);
 })();
 </script>
+<style>
+@media print {
+  body * { visibility: hidden !important; }
+  #areaImpressaoRelatorio, #areaImpressaoRelatorio * { visibility: visible !important; }
+  #areaImpressaoRelatorio {
+    position: fixed !important; left: 0 !important; top: 0 !important;
+    width: 100% !important; background: #fff !important; color: #000 !important;
+    padding: 20px !important; z-index: 99999 !important;
+  }
+  .no-print { display: none !important; }
+}
+</style>
+
+<script translate="no">
+(function() {
+  // 1. Substitui o card antigo de Relatórios na aba "Mais"
+  var cardsMais = document.querySelectorAll('#tab-mais .card');
+  var cardRel = cardsMais[cardsMais.length - 1];
+  if (cardRel) {
+    cardRel.innerHTML =
+      '<h3>📊 Relatórios de Despesas e Receitas</h3>' +
+      '<p style="font-size:13px;color:#a1a0ab;margin-bottom:12px;">Gere o extrato completo por período, compartilhe no WhatsApp ou salve em PDF.</p>' +
+      '<button class="btn btn-roxo" onclick="abrirGeradorRelatorio()">📄 Abrir Relatório Detalhado</button>';
+  }
+
+  // 2. Cria o Modal de Relatório Completo
+  if (!document.getElementById('modalRelatorioPro')) {
+    var m = document.createElement('div');
+    m.id = 'modalRelatorioPro';
+    m.className = 'modal';
+    m.style.zIndex = '150';
+    m.innerHTML =
+      '<div class="modal-box" style="max-height:94vh;border-radius:20px 20px 0 0;">' +
+        '<div class="no-print" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">' +
+          '<strong style="font-size:18px;">📊 Relatório Financeiro</strong>' +
+          '<button onclick="fecharModal(\'modalRelatorioPro\')" style="background:none;border:none;color:#a1a0ab;font-size:24px;">✕</button>' +
+        '</div>' +
+        '<div class="no-print" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">' +
+          '<div><label style="font-size:12px;color:#a1a0ab;">Data Inicial</label><input type="date" id="relIni" onchange="atualizarPreviaRelatorio()" style="padding:10px;font-size:14px;margin-top:4px;" /></div>' +
+          '<div><label style="font-size:12px;color:#a1a0ab;">Data Final</label><input type="date" id="relFim" onchange="atualizarPreviaRelatorio()" style="padding:10px;font-size:14px;margin-top:4px;" /></div>' +
+        '</div>' +
+        '<div class="no-print" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">' +
+          '<select id="relTipo" onchange="atualizarPreviaRelatorio()" style="padding:10px;font-size:14px;margin:0;">' +
+            '<option value="desp">Apenas Despesas</option>' +
+            '<option value="rec">Apenas Receitas</option>' +
+            '<option value="todos">Despesas e Receitas</option>' +
+          '</select>' +
+          '<select id="relCat" onchange="atualizarPreviaRelatorio()" style="padding:10px;font-size:14px;margin:0;"></select>' +
+        '</div>' +
+        '<div id="areaImpressaoRelatorio" style="background:#131217;border:1px solid #2e2c38;border-radius:14px;padding:14px;max-height:48vh;overflow-y:auto;margin-bottom:12px;"></div>' +
+        '<div class="no-print" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">' +
+          '<button class="btn btn-roxo" onclick="compartilharRelatorio()">📲 Enviar / WhatsApp</button>' +
+          '<button class="btn btn-sec" onclick="copiarRelatorioTexto()">📋 Copiar Texto</button>' +
+        '</div>' +
+        '<button class="btn btn-sec no-print" style="margin-top:8px;" onclick="window.print()">🖨️ Imprimir / Salvar PDF</button>' +
+      '</div>';
+    document.body.appendChild(m);
+  }
+
+  window.abrirGeradorRelatorio = function() {
+    var baseMes = window.mesAtual || new Date().toISOString().slice(0, 7);
+    var p = baseMes.split('-').map(Number);
+    var ultimoDia = new Date(p[0], p[1], 0).getDate();
+    document.getElementById('relIni').value = baseMes + '-01';
+    document.getElementById('relFim').value = baseMes + '-' + String(ultimoDia).padStart(2, '0');
+
+    var selCat = document.getElementById('relCat');
+    var opts = '<option value="todas">Todas as Categorias</option>';
+    ((window.dados && window.dados.catsObj) || []).forEach(function(c) {
+      opts += '<option value="' + c.nome + '">' + c.icone + ' ' + c.nome + '</option>';
+    });
+    selCat.innerHTML = opts;
+
+    atualizarPreviaRelatorio();
+    document.getElementById('modalRelatorioPro').style.display = 'flex';
+  };
+
+  function filtrarDadosRelatorio() {
+    var ini = document.getElementById('relIni').value;
+    var fim = document.getElementById('relFim').value;
+    var tipo = document.getElementById('relTipo').value;
+    var cat = document.getElementById('relCat').value;
+
+    var lista = Object.values((window.dados && window.dados.trans) || {}).filter(function(t) {
+      var d = t.data || ((t.mes || '') + '-01');
+      if (ini && d < ini) return false;
+      if (fim && d > fim) return false;
+      if (tipo !== 'todos' && t.tipo !== tipo) return false;
+      if (cat !== 'todas' && t.cat !== cat) return false;
+      return true;
+    });
+
+    lista.sort(function(a, b) { return (a.data || '').localeCompare(b.data || ''); });
+    return { lista: lista, ini: ini, fim: fim, tipo: tipo, cat: cat };
+  }
+
+  window.atualizarPreviaRelatorio = function() {
+    var res = filtrarDadosRelatorio();
+    var lista = res.lista;
+    var fmt = function(v) { return 'R$ ' + Number(v || 0).toFixed(2).replace('.', ','); };
+    var fmtData = function(d) { return d ? d.split('-').reverse().join('/') : '-'; };
+
+    var totalRec = lista.filter(function(t) { return t.tipo === 'rec'; }).reduce(function(s, t) { return s + Number(t.val); }, 0);
+    var totalDesp = lista.filter(function(t) { return t.tipo === 'desp'; }).reduce(function(s, t) { return s + Number(t.val); }, 0);
+
+    var porCat = {};
+    lista.forEach(function(t) {
+      porCat[t.cat] = (porCat[t.cat] || 0) + Number(t.val);
+    });
+
+    var html =
+      '<div style="border-bottom:1px solid #2e2c38;padding-bottom:8px;margin-bottom:10px;">' +
+        '<strong style="font-size:16px;">Extrato Financeiro Familiar</strong>' +
+        '<div style="font-size:12px;color:#a1a0ab;">Período: ' + fmtData(res.ini) + ' até ' + fmtData(res.fim) + ' • ' + lista.length + ' itens</div>' +
+      '</div>' +
+      '<div style="display:flex;justify-content:space-between;background:#1c1b22;padding:10px;border-radius:10px;margin-bottom:12px;font-size:13px;">' +
+        (res.tipo !== 'desp' ? '<div>Receitas: <b style="color:#4caf50;">' + fmt(totalRec) + '</b></div>' : '') +
+        (res.tipo !== 'rec' ? '<div>Despesas: <b style="color:#ef5350;">' + fmt(totalDesp) + '</b></div>' : '') +
+        (res.tipo === 'todos' ? '<div>Saldo: <b>' + fmt(totalRec - totalDesp) + '</b></div>' : '') +
+      '</div>';
+
+    if (Object.keys(porCat).length) {
+      html += '<div style="font-size:13px;font-weight:700;margin-bottom:6px;color:#d8b4fe;">Resumo por Categoria:</div>';
+      Object.entries(porCat).sort(function(a, b) { return b[1] - a[1]; }).forEach(function(c) {
+        html += '<div style="display:flex;justify-content:space-between;font-size:13px;padding:3px 0;"><span>' + (window.iconeCat ? iconeCat(c[0]) : '') + ' ' + c[0] + '</span><b>' + fmt(c[1]) + '</b></div>';
+      });
+      html += '<hr style="border:0;border-top:1px solid #2e2c38;margin:10px 0;" />';
+    }
+
+    html += '<div style="font-size:13px;font-weight:700;margin-bottom:6px;color:#d8b4fe;">Lançamentos Detalhados:</div>';
+    if (!lista.length) {
+      html += '<p style="font-size:13px;color:#a1a0ab;">Nenhum lançamento encontrado neste filtro.</p>';
+    } else {
+      lista.forEach(function(t) {
+        html +=
+          '<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #25232e;font-size:13px;">' +
+            '<div><b>' + fmtData(t.data) + ' - ' + t.desc + '</b><div style="font-size:11px;color:#a1a0ab;">' + t.cat + ' • ' + (t.pag || '') + ' (' + (t.quem || '') + ')</div></div>' +
+            '<b style="color:' + (t.tipo === 'rec' ? '#4caf50' : '#ef5350') + ';white-space:nowrap;margin-left:8px;">' + (t.tipo === 'rec' ? '+' : '-') + fmt(t.val) + '</b>' +
+          '</div>';
+      });
+    }
+
+    document.getElementById('areaImpressaoRelatorio').innerHTML = html;
+  };
+
+  function montarTextoRelatorio() {
+    var res = filtrarDadosRelatorio();
+    var fmt = function(v) { return 'R$ ' + Number(v || 0).toFixed(2).replace('.', ','); };
+    var fmtData = function(d) { return d ? d.split('-').reverse().join('/') : '-'; };
+    var total = res.lista.reduce(function(s, t) { return s + (t.tipo === 'rec' ? Number(t.val) : -Number(t.val)); }, 0);
+    var totalAbs = res.lista.reduce(function(s, t) { return s + Number(t.val); }, 0);
+
+    var txt = '📊 *RELATÓRIO FINANCEIRO FAMILIAR*\n';
+    txt += '📅 Período: ' + fmtData(res.ini) + ' a ' + fmtData(res.fim) + '\n';
+    txt += '💰 Total (' + res.lista.length + ' itens): ' + fmt(res.tipo === 'todos' ? total : totalAbs) + '\n\n';
+    res.lista.forEach(function(t) {
+      txt += '• ' + fmtData(t.data) + ' | ' + t.desc + ' (' + t.cat + '): ' + (t.tipo === 'rec' ? '+' : '-') + fmt(t.val) + '\n';
+    });
+    return txt;
+  }
+
+  window.copiarRelatorioTexto = function() {
+    var txt = montarTextoRelatorio();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(function() { alert('Relatório copiado! Cole no WhatsApp ou onde desejar.'); });
+    } else {
+      prompt('Copie o texto abaixo:', txt);
+    }
+  };
+
+  window.compartilharRelatorio = function() {
+    var txt = montarTextoRelatorio();
+    if (navigator.share) {
+      navigator.share({ title: 'Relatório Financeiro', text: txt }).catch(function() {});
+    } else {
+      window.open('https://whatsapp.com' + encodeURIComponent(txt), '_blank');
+    }
+  };
+})();
+</script>
+  
 </body>
 </html>
