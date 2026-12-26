@@ -1654,6 +1654,22 @@ setTimeout(function() {
       window.dispararPushFinanceiro('🔔 Contas a Pagar - Controle Familiar', pendentes.join(' | '));
     }
   }, 4000);
+  window.ativarNotifDireto = function() {
+    if (window.OneSignal && OneSignal.Notifications) {
+      OneSignal.Notifications.requestPermission().then(function(aceito) {
+        if (aceito) {
+          localStorage.removeItem('push_fin_' + new Date().toISOString().slice(0, 10));
+          window.dispararPushFinanceiro('🔔 Controle Familiar', 'Notificações Push ativadas neste celular!');
+          alert('✅ Notificações ativadas! Você receberá um teste em segundos.');
+        } else {
+          alert('Permissão bloqueada. Toque no ícone ao lado do link lá em cima -> Permissões -> Notificações -> Permitir.');
+        }
+      });
+    } else {
+      alert('Aguarde 3 segundos a página terminar de carregar e toque novamente.');
+    }
+  };
+  
 })();
 </script>
 <!-- FIM ONESIGNAL AUTOMATICO -->
