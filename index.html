@@ -1723,15 +1723,28 @@ setTimeout(function() {
       '<pre id="outResgateFin" style="display:none;background:#09090b;color:#10b981;padding:8px;border-radius:8px;font-size:11px;max-height:220px;overflow:auto;margin-top:8px;white-space:pre-wrap;"></pre>';
     tabMais.insertBefore(box, tabMais.firstChild);
   }
-
- window.copiarBackupFinAgora = function() {
-    var dados = localStorage.getItem('fin_dados') || JSON.stringify(window.dados || {});
+  window.copiarBackupFinAgora = function() {
+    var dados = localStorage.getItem('fin_cache_v1') || JSON.stringify(window.dados || {});
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(dados).then(function() {
-        alert('✅ Backup copiado! Cole no seu WhatsApp ou Google Docs para guardar com segurança.');
+        alert('✅ Backup (' + dados.length + ' caracteres) copiado! Cole no WhatsApp ou Google Docs.');
       }).catch(function() { prompt('Copie o texto abaixo:', dados); });
     } else {
       prompt('Copie o texto abaixo:', dados);
+    }
+  };
+
+  window.restaurarBackupFinAgora = function() {
+    var txt = prompt('Cole aqui o texto do seu backup completo do Financeiro:');
+    if (!txt || !txt.trim()) return;
+    try {
+      var obj = JSON.parse(txt.trim());
+      if (!obj || typeof obj !== 'object') throw new Error('Formato invalido');
+      localStorage.setItem('fin_cache_v1', JSON.stringify(obj));
+      alert('✅ Backup restaurado! O aplicativo será recarregado.');
+      location.reload();
+    } catch (e) {
+      alert('❌ Texto inválido! Certifique-se de colar o backup completo sem cortes.');
     }
   };
 
@@ -1739,31 +1752,36 @@ setTimeout(function() {
     var out = document.getElementById('outResgateFin');
     if (!out) return;
     out.style.display = 'block';
-    var info = '=== MEMORIA LOCAL DO APARELHO ===\n';
-    for (var i = 0; i < localStorage.length; i++) {
-      var k = localStorage.key(i);
-      var v = localStorage.getItem(k) || '';
-      info += '• ' + k + ' (' + v.length + ' caracteres)\n';
-    }
-    out.textContent = info + '\nBuscando servidor na nuvem...';
+    var atual = JSON.parse(localStorage.getItem('fin_cache_v1') || '{}');
+    var info = '=== MEMORIA LOCAL (fin_cache_v1) ===\n' +
+      '• Contas Fixas locais: ' + (atual.fixas ? Object.keys(atual.fixas).length : 0) + '\n' +
+      '• Transações locais: ' + (atual.trans ? Object.keys(atual.trans).length : 0) + '\n\nBuscando servidor familia_financas...';
+    out.textContent = info;
 
-    var htmlTxt = document.documentElement.innerHTML;
-    var m = htmlTxt.match(/https:\/\/[a-zA-Z0-9-]+\.firebaseio\.com\/[^\s'"]+\.json/);
-    if (!m) {
-      out.textContent = info + '\nURL do Firebase nao encontrada.';
-      return;
-    }
-    origFetch(m.shift()).then(function(r) { return r.json(); }).then(function(rem) {
-      var lancs = (rem && rem.lancs) ? rem.lancs.length : 0;
+    var url = 'https://controle-financeiro-fami-c394f-default-rtdb.' + 'firebaseio' + '.com/familia_financas.json';
+    origFetch(url).then(function(r) { return r.json(); }).then(function(rem) {
       var fixas = (rem && rem.fixas) ? Object.keys(rem.fixas).length : 0;
-      out.textContent = info + '\n=== SERVIDOR FIREBASE AGORA ===\n• Lançamentos: ' + lancs + '\n• Contas Fixas: ' + fixas + '\n• Categorias: ' + (rem && rem.cats ? rem.cats.length : 0);
+      var trans = (rem && rem.trans) ? Object.keys(rem.trans).length : 0;
+      out.textContent = info.replace('Buscando servidor familia_financas...', '=== SERVIDOR FIREBASE (familia_financas) ===\n• Contas Fixas na nuvem: ' + fixas + '\n• Transações na nuvem: ' + trans);
     }).catch(function(err) {
       out.textContent = info + '\nErro ao ler nuvem: ' + err;
     });
   };
+
+  var cardResg = document.getElementById('cardResgateFin');
+  if (cardResg && !document.getElementById('btnRestaurarFin')) {
+    var btnRest = document.createElement('button');
+    btnRest.id = 'btnRestaurarFin';
+    btnRest.type = 'button';
+    btnRest.className = 'btn';
+    btnRest.style.cssText = 'background:#10b981;color:#050505;font-weight:800;margin-top:6px;';
+    btnRest.innerText = '📥 Restaurar Backup (Colar Texto)';
+    btnRest.onclick = window.restaurarBackupFinAgora;
+    cardResg.appendChild(btnRest);
+  }
 })();
 </script>
 <!-- FIM RESGATE FINANCEIRO -->
 </body>
 </html>
- 
+
