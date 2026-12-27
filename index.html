@@ -1691,10 +1691,9 @@ setTimeout(function() {
 })();
 </script>
 <!-- FIM ONESIGNAL AUTOMATICO -->
-<!-- RESGATE DE DADOS + PROTECAO CONTRA SOBRESCRITA VAZIA - FINANCEIRO -->
+<!-- RESGATE DE DADOS + PROTECAO CONTRA SOBRESCRITA + BACKUP RAPIDO - FINANCEIRO -->
 <script>
 (function() {
-  // 1. Protege a nuvem contra envio de banco menor/vazio por cima de dados completos
   var origFetch = window.fetch;
   window.fetch = function(url, opts) {
     if (typeof url === 'string' && url.indexOf('firebaseio.com') !== -1 && opts && opts.method === 'PUT' && opts.body) {
@@ -1702,7 +1701,7 @@ setTimeout(function() {
         var novo = JSON.parse(opts.body);
         var qtdNovo = (novo.lancs ? novo.lancs.length : 0) + (novo.fixas ? Object.keys(novo.fixas).length : 0);
         var minSalvo = parseInt(localStorage.getItem('fin_max_itens_vistos') || '0');
-        if (qtdNovo < minSalvo && !confirm('⚠️ Atenção: O aparelho atual tem menos itens (' + qtdNovo + ') do que o último registro completo (' + minSalvo + '). Deseja realmente sobrescrever a nuvem?')) {
+        if (qtdNovo < minSalvo && !confirm('⚠️ Atenção: Este aparelho tem menos itens (' + qtdNovo + ') do que o último registro completo (' + minSalvo + '). Deseja realmente sobrescrever a nuvem?')) {
           return Promise.resolve(new Response(opts.body, { status: 200 }));
         }
         if (qtdNovo > minSalvo) localStorage.setItem('fin_max_itens_vistos', String(qtdNovo));
@@ -1711,7 +1710,6 @@ setTimeout(function() {
     return origFetch.apply(this, arguments);
   };
 
-  // 2. Adiciona painel de diagnostico e resgate na aba Mais
   var tabMais = document.getElementById('tab-mais');
   if (tabMais && !document.getElementById('cardResgateFin')) {
     var box = document.createElement('div');
@@ -1719,12 +1717,23 @@ setTimeout(function() {
     box.className = 'card';
     box.style.borderColor = '#f59e0b';
     box.innerHTML =
-      '<strong style="color:#fbbf24;display:block;margin-bottom:6px;">🛟 Diagnóstico e Resgate de Dados</strong>' +
-      '<p style="font-size:12px;color:#94a3b8;margin:0 0 8px;">Verifique todas as chaves salvas neste aparelho e o conteúdo atual no servidor Firebase:</p>' +
-      '<button type="button" class="btn" style="background:#f59e0b;color:#050505;font-weight:800;" onclick="inspecionarDadosFin()">🔍 Verificar Memória Local e Nuvem</button>' +
-      '<pre id="outResgateFin" style="display:none;background:#09090b;color:#10b981;padding:8px;border-radius:8px;font-size:11px;max-height:200px;overflow:auto;margin-top:8px;white-space:pre-wrap;"></pre>';
+      '<strong style="color:#fbbf24;display:block;margin-bottom:6px;">🛟 Resgate e Segurança de Dados</strong>' +
+      '<button type="button" class="btn" style="background:#f59e0b;color:#050505;font-weight:800;margin-bottom:6px;" onclick="inspecionarDadosFin()">🔍 Verificar Memória Local e Nuvem</button>' +
+      '<button type="button" class="btn btn-roxo" onclick="copiarBackupFinAgora()">📋 Copiar Backup Completo (Texto)</button>' +
+      '<pre id="outResgateFin" style="display:none;background:#09090b;color:#10b981;padding:8px;border-radius:8px;font-size:11px;max-height:220px;overflow:auto;margin-top:8px;white-space:pre-wrap;"></pre>';
     tabMais.insertBefore(box, tabMais.firstChild);
   }
+
+  window.copiarBackupFinAgora = function() {
+    var dados = localStorage.getItem('fin_dados') || JSON.stringify(window.dados || {});
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(dados).then(function() {
+        alert('✅ Backup copiado! Cole no seu WhatsApp ou Google Docs para guardar com segurança.');
+      }).catch(function() { prompt('Copie o texto abaixo:', dados); });
+    } else {
+      prompt('Copie o texto abaixo:', dados);
+    }
+  };
 
   window.inspecionarDadosFin = function() {
     var out = document.getElementById('outResgateFin');
@@ -1738,11 +1747,10 @@ setTimeout(function() {
     }
     out.textContent = info + '\nBuscando servidor na nuvem...';
 
-    // Procura a URL do Firebase configurada no script
     var htmlTxt = document.documentElement.innerHTML;
     var m = htmlTxt.match(/https:\/\/[a-zA-Z0-9-]+\.firebaseio\.com\/[^\s'"]+\.json/);
     if (!m) {
-      out.textContent = info + '\nURL do Firebase nao encontrada automaticamente.';
+      out.textContent = info + '\nURL do Firebase nao encontrada.';
       return;
     }
     origFetch(m.shift()).then(function(r) { return r.json(); }).then(function(rem) {
