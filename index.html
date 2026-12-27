@@ -1724,7 +1724,7 @@ setTimeout(function() {
     tabMais.insertBefore(box, tabMais.firstChild);
   }
 
-  window.copiarBackupFinAgora = function() {
+ window.copiarBackupFinAgora = function() {
     var dados = localStorage.getItem('fin_dados') || JSON.stringify(window.dados || {});
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(dados).then(function() {
@@ -1766,3 +1766,4 @@ setTimeout(function() {
 <!-- FIM RESGATE FINANCEIRO -->
 </body>
 </html>
+ 
