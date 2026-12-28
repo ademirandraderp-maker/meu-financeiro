@@ -1782,6 +1782,94 @@ setTimeout(function() {
 })();
 </script>
 <!-- FIM RESGATE FINANCEIRO -->
+ <!-- PAINEL DE SEGURANCA E DIGITAL NA ABA MAIS + LIMPEZA RODAPE -->
+<script>
+(function() {
+  // 1. Limpa texto solto no rodape
+  function limparTextoSolto() {
+    Array.from(document.body.childNodes).forEach(function(n) {
+      if (n.nodeType === 3 && n.textContent && n.textContent.indexOf('OneSignalSDK') !== -1) {
+        n.textContent = '';
+      }
+    });
+  }
+  limparTextoSolto();
+  setTimeout(limparTextoSolto, 500);
+
+  // 2. Respeita se o usuario desativou o bloqueio interno
+  function checarBloqueioDesativado() {
+    if (localStorage.getItem('fin_bloqueio_off') === '1') {
+      document.querySelectorAll('div, section').forEach(function(el) {
+        if (el.children.length > 0 && el.textContent && el.textContent.indexOf('Use sua senha ou digital') !== -1 && el.offsetHeight > 300) {
+          el.style.display = 'none';
+        }
+      });
+    }
+  }
+  checarBloqueioDesativado();
+  setTimeout(checarBloqueioDesativado, 200);
+  setTimeout(checarBloqueioDesativado, 800);
+
+  // 3. Adiciona card de Seguranca na aba Mais
+  var tabMais = document.getElementById('tab-mais');
+  if (tabMais && !document.getElementById('cardSegurancaFin')) {
+    var ativo = localStorage.getItem('fin_bloqueio_off') !== '1';
+    var box = document.createElement('div');
+    box.id = 'cardSegurancaFin';
+    box.className = 'card';
+    box.style.borderColor = '#8a56ac';
+    box.innerHTML =
+      '<strong style="color:#c084fc;display:block;margin-bottom:6px;">🔐 Segurança e Biometria do App</strong>' +
+      '<p id="statusBloqFin" style="font-size:12px;color:#94a3b8;margin:0 0 8px;">Bloqueio interno: ' + (ativo ? '✅ ATIVADO' : '⚪ DESATIVADO') + '</p>' +
+      '<button type="button" class="btn btn-roxo" style="margin-bottom:6px;" onclick="recadastrarDigitalFin()">🖐️ Cadastrar / Ativar Digital neste Celular</button>' +
+      '<button type="button" class="btn" style="background:#334155;color:#fff;font-weight:700;" onclick="alternarBloqueioFin()">' + (ativo ? '🔓 Desativar Bloqueio Interno' : '🔒 Ativar Bloqueio Interno') + '</button>';
+    tabMais.insertBefore(box, tabMais.firstChild);
+  }
+
+  window.alternarBloqueioFin = function() {
+    var estavaOff = localStorage.getItem('fin_bloqueio_off') === '1';
+    if (estavaOff) {
+      localStorage.removeItem('fin_bloqueio_off');
+      alert('🔒 Bloqueio interno ATIVADO! Será solicitado ao abrir o aplicativo.');
+    } else {
+      localStorage.setItem('fin_bloqueio_off', '1');
+      alert('🔓 Bloqueio interno DESATIVADO! O aplicativo abrirá direto.');
+    }
+    location.reload();
+  };
+
+  window.recadastrarDigitalFin = async function() {
+    if (!window.PublicKeyCredential) {
+      return alert('⚠️ Este aparelho/navegador não suporta biometria WebAuthn.');
+    }
+    try {
+      var challenge = new Uint8Array(32);
+      window.crypto.getRandomValues(challenge);
+      var userId = new Uint8Array(16);
+      window.crypto.getRandomValues(userId);
+      var cred = await navigator.credentials.create({
+        publicKey: {
+          challenge: challenge,
+          rp: { name: "Controle Financeiro Familiar" },
+          user: { id: userId, name: "ademir", displayName: "Ademir" },
+          pubKeyCredParams: new Array({ type: "public-key", alg: -7 }, { type: "public-key", alg: -257 }),
+          authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required" },
+          timeout: 60000
+        }
+      });
+      if (cred && cred.rawId) {
+        var b64 = btoa(String.fromCharCode.apply(null, new Uint8Array(cred.rawId)));
+        localStorage.setItem('fin_bio_id', b64);
+        localStorage.setItem('bio_cred_id', b64);
+        localStorage.removeItem('fin_bloqueio_off');
+        alert('✅ Digital cadastrada com sucesso neste aparelho! Já pode usar "Entrar com Digital".');
+      }
+    } catch (e) {
+      alert('⚠️ Não foi possível cadastrar a digital aqui (' + (e && e.message ? e.message : e) + '). Se preferir, use o botão "Desativar Bloqueio Interno".');
+    }
+  };
+})();
+</script>
 </body>
 </html>
 
