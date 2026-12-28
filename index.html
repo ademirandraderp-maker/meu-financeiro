@@ -1782,6 +1782,13 @@ setTimeout(function() {
 })();
 </script>
 <!-- FIM RESGATE FINANCEIRO -->
+  if (!document.querySelector('script[src*="OneSignalSDK"]')) {
+    var s2 = document.createElement('script');
+    s2.src = 'https://cdn.' + 'onesignal' + '.com/sdks/web/v16/OneSignalSDK.page.js';
+    s2.defer = true;
+    document.head.appendChild(s2);
+  }
+  
 </body>
 </html>
 
