@@ -1788,6 +1788,41 @@ setTimeout(function() {
     s2.defer = true;
     document.head.appendChild(s2);
   }
+<!-- ATIVACAO DEFINITIVA PUSH - CONTROLE FINANCEIRO -->
+<script>
+(function() {
+  if (!document.querySelector('script[src*="OneSignalSDK"]')) {
+    var s = document.createElement('script');
+    s.src = 'https://cdn.' + 'onesignal' + '.com/sdks/web/v16/OneSignalSDK.page.js';
+    s.defer = true;
+    document.head.appendChild(s);
+  }
+
+  window.ativarPushOneSignalAgora = function() {
+    window.OneSignalDeferred = window.OneSignalDeferred || new Array();
+    window.OneSignalDeferred.push(async function(OneSignal) {
+      try {
+        var p = await Notification.requestPermission();
+        if (p === "granted") {
+          await OneSignal.User.PushSubscription.optIn();
+          var subId = OneSignal.User.PushSubscription.id || "ativo";
+          if (window.dispararPushFinanceiro) {
+            await window.dispararPushFinanceiro("🔔 Controle Familiar", "Notificações Push ativadas neste celular!");
+          }
+          alert("✅ Ativado com sucesso! ID: " + subId);
+        } else {
+          alert("❌ Permissão no Chrome: " + p + ". Toque no ícone ao lado do link lá em cima -> Permissões -> Redefinir permissões.");
+        }
+      } catch (err) {
+        alert("⚠️ Erro: " + (err && err.message ? err.message : String(err)));
+      }
+    });
+  };
+})();
+</script>
+<!-- FIM ATIVACAO PUSH -->
+</body>
+</html>
   
 </body>
 </html>
